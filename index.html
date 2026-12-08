@@ -904,6 +904,20 @@
           <span class="text-xs font-extrabold text-[#2d4f27] bg-[#dff2d8] border border-[#6a994e] px-2.5 py-1 rounded-full">Active ✓</span>
         </div>
 
+        <div class="rounded-2xl border-2 border-[#c9a97c] bg-[#fffaf0] p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-[#4a2e16]">Debug Menu</div>
+            <div class="text-xs font-semibold text-[#7f5539]">Show testing controls (+1 Epic+ Pull, +1 Streak Saver, Simulate Next Day) at the bottom.</div>
+          </div>
+          <button
+            id="settings-debug-toggle"
+            type="button"
+            class="toon-btn px-3.5 py-2 rounded-xl bg-[#f3e5c7] text-[#5c371c] text-xs font-extrabold cursor-pointer"
+          >
+            Off
+          </button>
+        </div>
+
         <div class="rounded-2xl border-2 border-[#c9a97c] bg-[#fff5e0] p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="text-sm font-extrabold text-[#8c2f1b]">Reset All Progress</div>
@@ -931,8 +945,8 @@
       </section>
     </div>
 
-    <!-- Kraft Bookmark Footer -->
-    <footer class="theme-bar border-[3px] border-[#4a2e16] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-[4px_4px_0_#4a2e16]">
+    <!-- Kraft Bookmark Footer (Debug Menu, hidden by default) -->
+    <footer id="debug-footer" class="hidden theme-bar border-[3px] border-[#4a2e16] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-[4px_4px_0_#4a2e16]">
       <div class="text-xs font-semibold text-[#5c371c]">
         <strong class="font-extrabold text-[#4a2e16]">Auto-Saved:</strong> Your scrapbook saves automatically. Advance a day to test streaks &amp; new challenges!
       </div>
@@ -1753,8 +1767,8 @@
     ];
     const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-    const CALENDAR_MIN_DATE = '2026-12-01';
-    const CALENDAR_MAX_DATE = '2028-12-31';
+    const CALENDAR_MIN_DATE = '2026-01-01';
+    const CALENDAR_MAX_DATE = '2029-12-31';
     const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -1780,7 +1794,16 @@
       { id: 5, title: 'Take trash to curb', icon: '🚛', done: false, xpAwardedToday: false, daysOfWeek: [1, 5] }
     ];
 
+    function getRealTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
     function createInitialState() {
+      const todayKey = getRealTodayKey();
       return {
         activeTab: 'chores',
         progressSubtab: 'record', // 'record' | 'levels'
@@ -1792,8 +1815,10 @@
         selectedIcon: CHORE_ICONS[4],
         draggedChoreId: null,
         day: 1,
-        currentDate: '2026-12-01',
-        selectedDate: '2026-12-01',
+        currentDate: todayKey,
+        selectedDate: todayKey,
+        windDownDoneToday: false,
+        showDebugMenu: false,
         completedChoreDates: [],
         streakSavedDates: [],
         vacationDates: [],
@@ -1916,7 +1941,40 @@
       }
     }
 
+    function syncToRealDate() {
+      const realToday = getRealTodayKey();
+      if (state.currentDate >= realToday) return false;
+
+      // If brand-new untouched state from an older build, snap cleanly to realToday
+      const hasProgress =
+        state.day > 1 ||
+        state.streak > 0 ||
+        state.completedToday ||
+        state.windDownDoneToday ||
+        state.xp > 0 ||
+        state.level > 1 ||
+        Object.keys(state.calendarStickers || {}).length > 0;
+
+      if (!hasProgress) {
+        state.currentDate = realToday;
+        state.selectedDate = realToday;
+        saveState();
+        return true;
+      }
+
+      let guard = 0;
+      while (state.currentDate < realToday && guard < 366) {
+        const shouldGrantBanked = !state.windDownDoneToday;
+        advanceDayCore(shouldGrantBanked, true);
+        guard += 1;
+      }
+      state.selectedDate = state.currentDate;
+      saveState();
+      return true;
+    }
+
     let state = loadState();
+    syncToRealDate();
     let isAnimatingStickers = false;
     let lastAnimatedKey = null;
     let turboStatus = state.turboDoneToday ? 'done' : 'idle'; // 'idle' | 'running' | 'done' | 'expired'
@@ -2070,6 +2128,8 @@
     };
     const statsGrid = document.getElementById('stats-grid');
     const settingsResetBtn = document.getElementById('settings-reset-btn');
+    const settingsDebugToggle = document.getElementById('settings-debug-toggle');
+    const debugFooter = document.getElementById('debug-footer');
 
     // 4. HELPERS
     function getStickerById(id) {
@@ -2485,6 +2545,18 @@
         streakCount.className = 'text-lg font-bold text-[#9c4221] leading-none font-toon';
       }
       streakCount.textContent = state.streak;
+
+      if (state.windDownDoneToday) {
+        windDownBtn.disabled = true;
+        windDownBtn.className =
+          'w-full bg-[#e8d2ab] text-[#6b4226] border-2 border-[#b08968] font-extrabold px-2 py-1.5 rounded-xl cursor-default flex flex-col items-center justify-center leading-tight opacity-80';
+        windDownBtn.innerHTML = '<span class="text-[11px]">🌙 Wound Down ✓</span><span class="text-[10px] font-bold">See you tomorrow!</span>';
+      } else {
+        windDownBtn.disabled = false;
+        windDownBtn.className =
+          'toon-btn w-full bg-[#5e548e] hover:bg-[#4c4378] text-white font-extrabold px-2 py-1.5 rounded-xl cursor-pointer flex flex-col items-center justify-center leading-tight';
+        windDownBtn.innerHTML = '<span class="text-[11px] flex items-center gap-1"><span>🌙</span><span>Wind Down</span></span><span class="text-[10px] font-bold text-[#e6dff5]">(+10 XP)</span>';
+      }
       if ((state.streakSavers || 0) > 0) {
         streakSaverBadge.textContent = `🛡️${state.streakSavers}`;
         streakSaverBadge.classList.remove('hidden');
@@ -3461,6 +3533,21 @@
       });
     }
 
+    function renderDebugMenu() {
+      const enabled = Boolean(state.showDebugMenu);
+      if (enabled) {
+        debugFooter.classList.remove('hidden');
+        settingsDebugToggle.textContent = 'On';
+        settingsDebugToggle.className =
+          'toon-btn px-3.5 py-2 rounded-xl bg-[#6a994e] hover:bg-[#588157] text-white text-xs font-extrabold cursor-pointer';
+      } else {
+        debugFooter.classList.add('hidden');
+        settingsDebugToggle.textContent = 'Off';
+        settingsDebugToggle.className =
+          'toon-btn px-3.5 py-2 rounded-xl bg-[#f3e5c7] hover:bg-[#e8d2ab] text-[#5c371c] text-xs font-extrabold cursor-pointer';
+      }
+    }
+
     function renderThemes() {
       themesGrid.innerHTML = '';
       THEMES.forEach(t => {
@@ -3691,6 +3778,7 @@
       renderPages();
       renderThemes();
       renderStats();
+      renderDebugMenu();
     }
 
     // 6. ACTIONS
@@ -4672,6 +4760,7 @@
     }
 
     function openWindDownSplash() {
+      if (state.windDownDoneToday) return;
       clearTurboTimer();
       if (turboStatus === 'running') {
         turboStatus = 'idle';
@@ -4711,6 +4800,7 @@
         awardSticker(getStickerById('wd_7week'));
       }
 
+      state.windDownDoneToday = true;
       const leveledUp = grantXp(totalGained);
       const endLevel = state.level;
       const endXp = state.xp;
@@ -4890,10 +4980,11 @@
 
     function closeWindDownAndAdvanceDay() {
       windDownModal.classList.add('hidden');
-      advanceDayCore(false);
+      saveState();
+      render();
     }
 
-    function advanceDayCore(grantBankedXp) {
+    function advanceDayCore(grantBankedXp, skipRender = false) {
       const todayChores = getChoresForDate(state.currentDate);
       state.choreDayHistory[state.currentDate] = {
         done: todayChores.filter(c => c.done).length,
@@ -4952,12 +5043,15 @@
       state.turboRewardStickerId = null;
       state.turboChoreId = null;
       state.turboChoreTitle = null;
+      state.windDownDoneToday = false;
       state.chores.forEach(c => {
         c.done = false;
         c.xpAwardedToday = false;
       });
-      saveState();
-      render();
+      if (!skipRender) {
+        saveState();
+        render();
+      }
     }
 
     function simulateNextDay() {
@@ -5183,6 +5277,17 @@
     nextDayBtn.addEventListener('click', simulateNextDay);
     resetBtn.addEventListener('click', resetApp);
     settingsResetBtn.addEventListener('click', resetApp);
+    settingsDebugToggle.addEventListener('click', () => {
+      state.showDebugMenu = !state.showDebugMenu;
+      saveState();
+      renderDebugMenu();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && syncToRealDate()) {
+        render();
+      }
+    });
 
     // Initial render
     render();
