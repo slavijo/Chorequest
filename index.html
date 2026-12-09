@@ -950,7 +950,7 @@
       <div class="text-xs font-semibold text-[#5c371c]">
         <strong class="font-extrabold text-[#4a2e16]">Auto-Saved:</strong> Your scrapbook saves automatically. Advance a day to test streaks &amp; new challenges!
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           id="debug-epic-btn"
           type="button"
@@ -1854,15 +1854,17 @@
         stickerCounts: Object.fromEntries(STICKERS.map(st => [st.id, 0])),
         stickerInventory: Object.fromEntries(STICKERS.map(st => [st.id, 0])),
         scrapbookPages: Array.from({ length: PAGES_CONFIG.length }, () => []),
-        currentPageIndex: 0
+        currentPageIndex: 0,
+        bossBattles: [],
+        bossesDefeatedCount: 0,
+        bossRelics: [],
+        tdBestWave: 0,
+        tdTotalKills: 0
       };
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createInitialState();
-        const parsed = JSON.parse(raw);
+    function normalizeLoadedState(parsed) {
+        if (!parsed || typeof parsed !== 'object') return createInitialState();
         const normalizedCalendar = {};
         if (parsed.calendarStickers && typeof parsed.calendarStickers === 'object') {
           Object.entries(parsed.calendarStickers).forEach(([k, v]) => {
@@ -1924,10 +1926,22 @@
               : []
           ),
           currentPageIndex: typeof parsed.currentPageIndex === 'number' ? parsed.currentPageIndex : 0,
+          bossBattles: Array.isArray(parsed.bossBattles) ? parsed.bossBattles : [],
+          bossesDefeatedCount: Number(parsed.bossesDefeatedCount) || 0,
+          bossRelics: Array.isArray(parsed.bossRelics) ? parsed.bossRelics : [],
+          tdBestWave: Number(parsed.tdBestWave) || 0,
+          tdTotalKills: Number(parsed.tdTotalKills) || 0,
           editMode: false,
           menuOpen: false,
           draggedChoreId: null
         };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        return normalizeLoadedState(JSON.parse(raw));
       } catch (err) {
         return createInitialState();
       }
@@ -1974,7 +1988,6 @@
     }
 
     let state = loadState();
-    syncToRealDate();
     let isAnimatingStickers = false;
     let lastAnimatedKey = null;
     let turboStatus = state.turboDoneToday ? 'done' : 'idle'; // 'idle' | 'running' | 'done' | 'expired'
@@ -5289,7 +5302,9 @@
       }
     });
 
-    // Initial render
+
+    // Sync date after all state variables are initialized, then render
+    syncToRealDate();
     render();
   </script>
 </body>
