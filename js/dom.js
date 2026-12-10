@@ -131,4 +131,14 @@ export const dom = {
   settingsResetBtn: document.getElementById('settings-reset-btn'),
   settingsDebugToggle: document.getElementById('settings-debug-toggle'),
   debugFooter: document.getElementById('debug-footer'),
+tabPanels: {
+    chores: document.getElementById('tab-panel-chores'),
+    calendar: document.getElementById('tab-panel-calendar'),
+    stickers: document.getElementById('tab-panel-stickers'),
+    pages: document.getElementById('tab-panel-pages'),
+    themes: document.getElementById('tab-panel-themes'),
+    boss: document.getElementById('tab-panel-boss'),
+    settings: document.getElementById('tab-panel-settings'),
+    stats: document.getElementById('tab-panel-stats'),
+  },
 };
