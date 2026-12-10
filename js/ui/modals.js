@@ -302,6 +302,7 @@ function presentSummarySplash({
       : doneLabel;
   dom.windDownNextBtn.textContent = '✨ Tallying XP...';
   dom.windDownNextBtn.disabled = true;
+  dom.windDownSkipSummaryBtn.classList.add('hidden');
 
   dom.windDownStepSummary.classList.remove('hidden');
   dom.windDownStepUnwrap.classList.add('hidden');
@@ -332,6 +333,7 @@ function presentSummarySplash({
         setTimeout(() => {
           dom.windDownNextBtn.textContent = finalBtnLabel;
           dom.windDownNextBtn.disabled = false;
+          if (pendingCount > 0) dom.windDownSkipSummaryBtn.classList.remove('hidden');
         }, 450);
       }, 680);
     } else {
@@ -343,6 +345,7 @@ function presentSummarySplash({
       setTimeout(() => {
         dom.windDownNextBtn.textContent = finalBtnLabel;
         dom.windDownNextBtn.disabled = false;
+        if (pendingCount > 0) dom.windDownSkipSummaryBtn.classList.remove('hidden');
       }, 680);
     }
   }, 450);
@@ -454,7 +457,7 @@ export function showWindDownUnwrapStep() {
 
   dom.windDownStepSummary.classList.add('hidden');
   dom.windDownStepUnwrap.classList.remove('hidden');
-  dom.windDownUnwrapActions.classList.remove('hidden');
+  dom.windDownUnwrapBtn.classList.remove('hidden');
   dom.windDownUnwrapBtn.disabled = false;
   dom.windDownCloseBtn.classList.add('hidden');
 
@@ -513,7 +516,7 @@ export function unwrapAllInWindDown() {
 
   saveState();
   render();
-  dom.windDownUnwrapActions.classList.add('hidden');
+  dom.windDownUnwrapBtn.classList.add('hidden');
   dom.windDownCloseBtn.classList.remove('hidden');
 }
 
