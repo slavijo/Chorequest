@@ -190,7 +190,7 @@ dom.dismissLevelBtn.addEventListener('click', () => {
 dom.windDownBtn.addEventListener('click', openWindDownSplash);
 dom.windDownNextBtn.addEventListener('click', showWindDownUnwrapStep);
 dom.windDownUnwrapBtn.addEventListener('click', unwrapAllInWindDown);
-dom.windDownSkipUnwrapBtn.addEventListener('click', closeWindDownAndAdvanceDay);
+dom.windDownSkipSummaryBtn.addEventListener('click', closeWindDownAndAdvanceDay);
 dom.windDownCloseBtn.addEventListener('click', closeWindDownAndAdvanceDay);
 
 dom.epicPullBtn.addEventListener('click', openEpicPullModal);
