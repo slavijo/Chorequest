@@ -469,7 +469,7 @@ export function closeWindDownAndAdvanceDay() {
 }
 
 export function simulateNextDay() {
-  advanceDayCore(true);
+  advanceDayCore(!state.windDownDoneToday);
   render();
 }
 
