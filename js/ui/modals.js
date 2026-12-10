@@ -243,6 +243,139 @@ function renderWindDownLevelUpCallout(startLevel, endLevel) {
   }
 }
 
+function presentSummarySplash({
+  icon,
+  title,
+  subtitle,
+  rows,
+  totalGained,
+  startLevel,
+  startXp,
+  endLevel,
+  endXp,
+  leveledUp,
+  doneLabel
+}) {
+  dom.windDownIcon.textContent = icon;
+  dom.windDownTitle.textContent = title;
+  dom.windDownDaySubtitle.textContent = subtitle;
+  dom.windDownCloseBtn.textContent = doneLabel;
+
+  dom.windDownBreakdown.innerHTML = '';
+  rows.forEach(([label, val]) => {
+    const row = document.createElement('div');
+    row.className = 'flex items-center justify-between';
+    const lSpan = document.createElement('span');
+    lSpan.textContent = label;
+    const vSpan = document.createElement('span');
+    vSpan.textContent = val;
+    vSpan.className = val === '0 XP' ? 'text-[#9c7858]' : 'text-[#3c6e31]';
+    row.appendChild(lSpan);
+    row.appendChild(vSpan);
+    dom.windDownBreakdown.appendChild(row);
+  });
+
+  const totalRow = document.createElement('div');
+  totalRow.className = 'flex items-center justify-between pt-2 border-t-2 border-[#c9a97c] text-sm font-extrabold text-[#4a2e16]';
+  const tLabel = document.createElement('span');
+  tLabel.textContent = 'Total XP Gained';
+  const tVal = document.createElement('span');
+  tVal.textContent = `+${totalGained} XP`;
+  tVal.className = 'text-[#3c6e31]';
+  totalRow.appendChild(tLabel);
+  totalRow.appendChild(tVal);
+  dom.windDownBreakdown.appendChild(totalRow);
+
+  const startNeeded = getXpForNextLevel(startLevel);
+  const startPct = Math.min(100, Math.round((startXp / startNeeded) * 100));
+  dom.windDownLevelLabel.textContent = `Lv. ${startLevel} · ${getTitleForLevel(startLevel)}`;
+  dom.windDownXpText.textContent = `${startXp} / ${startNeeded} XP`;
+  dom.windDownXpBar.style.transition = 'none';
+  dom.windDownXpBar.style.width = `${startPct}%`;
+  dom.windDownLevelupCallout.classList.add('hidden');
+  dom.windDownLevelLabel.classList.remove('animate-level-pop');
+
+  const pendingCount = state.pendingStickers.length;
+  const finalBtnLabel =
+    pendingCount > 0
+      ? `🎁 Unwrap Stickers (${pendingCount}) →`
+      : doneLabel;
+  dom.windDownNextBtn.textContent = '✨ Tallying XP...';
+  dom.windDownNextBtn.disabled = true;
+
+  dom.windDownStepSummary.classList.remove('hidden');
+  dom.windDownStepUnwrap.classList.add('hidden');
+  dom.windDownModal.classList.remove('hidden');
+
+  setTimeout(() => {
+    dom.windDownXpBar.style.transition = 'width 650ms cubic-bezier(0.22, 1, 0.36, 1)';
+    if (leveledUp) {
+      dom.windDownXpBar.style.width = '100%';
+      dom.windDownXpText.textContent = `${startNeeded} / ${startNeeded} XP`;
+
+      setTimeout(() => {
+        spawnLevelUpParticles();
+        dom.windDownLevelLabel.textContent = `Lv. ${endLevel} · ${getTitleForLevel(endLevel)}`;
+        dom.windDownLevelLabel.classList.add('animate-level-pop');
+        renderWindDownLevelUpCallout(startLevel, endLevel);
+        dom.windDownLevelupCallout.classList.remove('hidden');
+
+        const endNeeded = getXpForNextLevel(endLevel);
+        const endPct = Math.min(100, Math.round((endXp / endNeeded) * 100));
+        dom.windDownXpBar.style.transition = 'none';
+        dom.windDownXpBar.style.width = '0%';
+        void dom.windDownXpBar.offsetWidth;
+        dom.windDownXpBar.style.transition = 'width 550ms cubic-bezier(0.22, 1, 0.36, 1)';
+        dom.windDownXpBar.style.width = `${endPct}%`;
+        dom.windDownXpText.textContent = `${endXp} / ${endNeeded} XP`;
+
+        setTimeout(() => {
+          dom.windDownNextBtn.textContent = finalBtnLabel;
+          dom.windDownNextBtn.disabled = false;
+        }, 450);
+      }, 680);
+    } else {
+      const endNeeded = getXpForNextLevel(endLevel);
+      const endPct = Math.min(100, Math.round((endXp / endNeeded) * 100));
+      dom.windDownXpBar.style.width = `${endPct}%`;
+      dom.windDownXpText.textContent = `${endXp} / ${endNeeded} XP`;
+
+      setTimeout(() => {
+        dom.windDownNextBtn.textContent = finalBtnLabel;
+        dom.windDownNextBtn.disabled = false;
+      }, 680);
+    }
+  }, 450);
+}
+
+export function openMorningRecapIfPending() {
+  const recap = state.pendingMorningRecap;
+  if (!recap) return false;
+  state.pendingMorningRecap = null;
+  saveState();
+
+  presentSummarySplash({
+    icon: '☀️',
+    title: "Yesterday's Recap",
+    subtitle: `${formatReadableDate(recap.date)} (Day ${recap.day})`,
+    rows: [
+      [`Chores Completed (${recap.doneCount}/${recap.totalChores})`, `+${recap.choreXp} XP`],
+      ['All-Chores Bonus', recap.allBonusXp > 0 ? `+${recap.allBonusXp} XP` : '0 XP'],
+      ['Daily Challenge', recap.dcXp > 0 ? `+${recap.dcXp} XP` : '0 XP'],
+      ['Turbo Challenge', recap.tcXp > 0 ? `+${recap.tcXp} XP` : '0 XP'],
+      ['🌙 Wind Down Bonus', '0 XP']
+    ],
+    totalGained: recap.totalGained,
+    startLevel: recap.startLevel,
+    startXp: recap.startXp,
+    endLevel: recap.endLevel,
+    endXp: recap.endXp,
+    leveledUp: recap.leveledUp,
+    doneLabel: "Let's Conquer Today!"
+  });
+  return true;
+}
+
 export function openWindDownSplash() {
   if (state.windDownDoneToday) return;
   clearTurboTimer();
@@ -291,103 +424,25 @@ export function openWindDownSplash() {
   saveState();
   render();
 
-  dom.windDownDaySubtitle.textContent = `${formatReadableDate(state.currentDate)} (Day ${state.day})`;
-
-  const rows = [
-    [`Chores Completed (${doneCount}/${totalChores})`, `+${choreXp} XP`],
-    ['All-Chores Bonus', allBonusXp > 0 ? `+${allBonusXp} XP` : '0 XP'],
-    ['Daily Challenge', dcXp > 0 ? `+${dcXp} XP` : '0 XP'],
-    ['Turbo Challenge', tcXp > 0 ? `+${tcXp} XP` : '0 XP'],
-    ['🌙 Wind Down Bonus', `+${wdXp} XP`]
-  ];
-
-  dom.windDownBreakdown.innerHTML = '';
-  rows.forEach(([label, val]) => {
-    const row = document.createElement('div');
-    row.className = 'flex items-center justify-between';
-    const lSpan = document.createElement('span');
-    lSpan.textContent = label;
-    const vSpan = document.createElement('span');
-    vSpan.textContent = val;
-    vSpan.className = val === '0 XP' ? 'text-[#9c7858]' : 'text-[#3c6e31]';
-    row.appendChild(lSpan);
-    row.appendChild(vSpan);
-    dom.windDownBreakdown.appendChild(row);
+  presentSummarySplash({
+    icon: '🌙',
+    title: 'End of Day Summary',
+    subtitle: `${formatReadableDate(state.currentDate)} (Day ${state.day})`,
+    rows: [
+      [`Chores Completed (${doneCount}/${totalChores})`, `+${choreXp} XP`],
+      ['All-Chores Bonus', allBonusXp > 0 ? `+${allBonusXp} XP` : '0 XP'],
+      ['Daily Challenge', dcXp > 0 ? `+${dcXp} XP` : '0 XP'],
+      ['Turbo Challenge', tcXp > 0 ? `+${tcXp} XP` : '0 XP'],
+      ['🌙 Wind Down Bonus', `+${wdXp} XP`]
+    ],
+    totalGained,
+    startLevel,
+    startXp,
+    endLevel,
+    endXp,
+    leveledUp,
+    doneLabel: 'Good Job and Good Night!'
   });
-
-  const totalRow = document.createElement('div');
-  totalRow.className = 'flex items-center justify-between pt-2 border-t-2 border-[#c9a97c] text-sm font-extrabold text-[#4a2e16]';
-  const tLabel = document.createElement('span');
-  tLabel.textContent = 'Total XP Gained';
-  const tVal = document.createElement('span');
-  tVal.textContent = `+${totalGained} XP`;
-  tVal.className = 'text-[#3c6e31]';
-  totalRow.appendChild(tLabel);
-  totalRow.appendChild(tVal);
-  dom.windDownBreakdown.appendChild(totalRow);
-
-  // Initialize XP bar at pre-Wind-Down values before animating
-  const startNeeded = getXpForNextLevel(startLevel);
-  const startPct = Math.min(100, Math.round((startXp / startNeeded) * 100));
-  dom.windDownLevelLabel.textContent = `Lv. ${startLevel} · ${getTitleForLevel(startLevel)}`;
-  dom.windDownXpText.textContent = `${startXp} / ${startNeeded} XP`;
-  dom.windDownXpBar.style.transition = 'none';
-  dom.windDownXpBar.style.width = `${startPct}%`;
-  dom.windDownLevelupCallout.classList.add('hidden');
-  dom.windDownLevelLabel.classList.remove('animate-level-pop');
-
-  const pendingCount = state.pendingStickers.length;
-  const finalBtnLabel =
-    pendingCount > 0
-      ? `🎁 Unwrap Stickers (${pendingCount}) →`
-      : 'Good Job and Good Night!';
-  dom.windDownNextBtn.textContent = '✨ Tallying XP...';
-  dom.windDownNextBtn.disabled = true;
-
-  dom.windDownStepSummary.classList.remove('hidden');
-  dom.windDownStepUnwrap.classList.add('hidden');
-  dom.windDownModal.classList.remove('hidden');
-
-  // Short pause after splash loads, then animate XP gain & level-up particles
-  setTimeout(() => {
-    dom.windDownXpBar.style.transition = 'width 650ms cubic-bezier(0.22, 1, 0.36, 1)';
-    if (leveledUp) {
-      dom.windDownXpBar.style.width = '100%';
-      dom.windDownXpText.textContent = `${startNeeded} / ${startNeeded} XP`;
-
-      setTimeout(() => {
-        spawnLevelUpParticles();
-        dom.windDownLevelLabel.textContent = `Lv. ${endLevel} · ${getTitleForLevel(endLevel)}`;
-        dom.windDownLevelLabel.classList.add('animate-level-pop');
-        renderWindDownLevelUpCallout(startLevel, endLevel);
-        dom.windDownLevelupCallout.classList.remove('hidden');
-
-        const endNeeded = getXpForNextLevel(endLevel);
-        const endPct = Math.min(100, Math.round((endXp / endNeeded) * 100));
-        dom.windDownXpBar.style.transition = 'none';
-        dom.windDownXpBar.style.width = '0%';
-        void dom.windDownXpBar.offsetWidth; // Force reflow before second fill
-        dom.windDownXpBar.style.transition = 'width 550ms cubic-bezier(0.22, 1, 0.36, 1)';
-        dom.windDownXpBar.style.width = `${endPct}%`;
-        dom.windDownXpText.textContent = `${endXp} / ${endNeeded} XP`;
-
-        setTimeout(() => {
-          dom.windDownNextBtn.textContent = finalBtnLabel;
-          dom.windDownNextBtn.disabled = false;
-        }, 450);
-      }, 680);
-    } else {
-      const endNeeded = getXpForNextLevel(endLevel);
-      const endPct = Math.min(100, Math.round((endXp / endNeeded) * 100));
-      dom.windDownXpBar.style.width = `${endPct}%`;
-      dom.windDownXpText.textContent = `${endXp} / ${endNeeded} XP`;
-
-      setTimeout(() => {
-        dom.windDownNextBtn.textContent = finalBtnLabel;
-        dom.windDownNextBtn.disabled = false;
-      }, 680);
-    }
-  }, 450);
 }
 
 export function showWindDownUnwrapStep() {
@@ -399,7 +454,7 @@ export function showWindDownUnwrapStep() {
 
   dom.windDownStepSummary.classList.add('hidden');
   dom.windDownStepUnwrap.classList.remove('hidden');
-  dom.windDownUnwrapBtn.classList.remove('hidden');
+  dom.windDownUnwrapActions.classList.remove('hidden');
   dom.windDownUnwrapBtn.disabled = false;
   dom.windDownCloseBtn.classList.add('hidden');
 
@@ -458,7 +513,7 @@ export function unwrapAllInWindDown() {
 
   saveState();
   render();
-  dom.windDownUnwrapBtn.classList.add('hidden');
+  dom.windDownUnwrapActions.classList.add('hidden');
   dom.windDownCloseBtn.classList.remove('hidden');
 }
 
@@ -471,6 +526,7 @@ export function closeWindDownAndAdvanceDay() {
 export function simulateNextDay() {
   advanceDayCore(!state.windDownDoneToday);
   render();
+  openMorningRecapIfPending();
 }
 
 export function showSettingsSaveStatus(message, isError = false) {
