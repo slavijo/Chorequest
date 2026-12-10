@@ -806,7 +806,7 @@
     aria-modal="true"
     aria-labelledby="wind-down-title"
   >
-    <div class="scrapbook-card rounded-3xl w-full max-w-md p-6 space-y-4 relative">
+    <div class="scrapbook-card rounded-3xl w-full max-w-md p-6 space-y-4 relative max-h-[90vh] overflow-y-auto">
       <div class="washi-tape left-6 -rotate-2" style="background: rgba(142, 125, 190, 0.85);"></div>
       <div class="washi-tape right-6 rotate-2" style="background: rgba(244, 185, 98, 0.85);"></div>
 
@@ -839,13 +839,20 @@
           ></div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-1">
+        <div class="flex items-center gap-2 pt-1">
           <button
             id="wind-down-next-btn"
             type="button"
-            class="toon-btn w-full bg-[#6a994e] hover:bg-[#588157] text-white font-extrabold text-sm py-2.5 px-4 rounded-xl cursor-pointer"
+            class="toon-btn flex-1 bg-[#6a994e] hover:bg-[#588157] text-white font-extrabold text-sm py-2.5 px-4 rounded-xl cursor-pointer"
           >
             Continue →
+          </button>
+          <button
+            id="wind-down-skip-summary-btn"
+            type="button"
+            class="hidden toon-btn shrink-0 bg-[#fff4dc] hover:bg-[#ffe8b8] text-[#5c371c] font-extrabold text-sm py-2.5 px-4 rounded-xl cursor-pointer"
+          >
+            Skip
           </button>
         </div>
       </div>
@@ -858,25 +865,16 @@
           <p class="text-xs font-bold text-[#7f5539]">Reveal what you earned today and stick them on your calendar.</p>
         </div>
 
-        <div id="wind-down-sticker-grid" class="grid grid-cols-2 gap-2.5"></div>
+        <div id="wind-down-sticker-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[45vh] overflow-y-auto p-1"></div>
 
         <div class="space-y-2 pt-1">
-          <div id="wind-down-unwrap-actions" class="grid grid-cols-2 gap-2">
-            <button
-              id="wind-down-unwrap-btn"
-              type="button"
-              class="toon-btn bg-[#ffd166] hover:bg-[#ffc43d] text-[#4a2e16] font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl cursor-pointer"
-            >
-              ✨ Unwrap &amp; Stick!
-            </button>
-            <button
-              id="wind-down-skip-unwrap-btn"
-              type="button"
-              class="toon-btn bg-[#fff4dc] hover:bg-[#ffe8b8] text-[#5c371c] font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl cursor-pointer"
-            >
-              Skip for Now
-            </button>
-          </div>
+          <button
+            id="wind-down-unwrap-btn"
+            type="button"
+            class="toon-btn w-full bg-[#ffd166] hover:bg-[#ffc43d] text-[#4a2e16] font-extrabold text-sm py-2.5 px-4 rounded-xl cursor-pointer"
+          >
+            ✨ Unwrap &amp; Stick All!
+          </button>
           <button
             id="wind-down-close-btn"
             type="button"
