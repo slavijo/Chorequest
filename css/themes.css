@@ -1,0 +1,352 @@
+:root,
+body[data-theme="standard"] {
+  --desk-base: #c28e5c;
+  --desk-grad: linear-gradient(135deg, #cf9d6c 0%, #b77f4d 100%);
+  --card-bg: #fff9ec;
+  --card-grid: rgba(180, 145, 95, 0.14);
+  --ink: #4a2e16;
+  --ink-muted: #7f5539;
+  --nav-bg: #e5c99b;
+  --tab-active-bg: #6a994e;
+  --tab-active-border: #3c5e2b;
+  --note-1-bg: #fff2b8;
+  --note-2-bg: #ffe3d4;
+  --well-bg: #efe0c4;
+  --tile-bg: #fff6e5;
+}
+
+body[data-theme="metal"] {
+  --desk-base: #3f4a56;
+  --desk-grad: linear-gradient(135deg, #52606d 0%, #323f4b 100%);
+  --card-bg: #edf2f7;
+  --card-grid: rgba(100, 116, 139, 0.16);
+  --ink: #1e293b;
+  --ink-muted: #475569;
+  --nav-bg: #cbd5e1;
+  --tab-active-bg: #4a6fa5;
+  --tab-active-border: #2c4a75;
+  --note-1-bg: #dbe6f2;
+  --note-2-bg: #d9e2ec;
+  --well-bg: #cbd5e1;
+  --tile-bg: #f8fafc;
+}
+
+body[data-theme="halloween"] {
+  --desk-base: #1a110d;
+  --desk-grad: linear-gradient(135deg, #2b1a12 0%, #140c08 100%);
+  --card-bg: #f6e3cc;
+  --card-grid: rgba(120, 53, 15, 0.12);
+  --ink: #24130a;
+  --ink-muted: #6e3b1b;
+  --nav-bg: #3b2316;
+  --tab-active-bg: #e85d04;
+  --tab-active-border: #9d3b00;
+  --note-1-bg: #ffd6a5;
+  --note-2-bg: #ffbe85;
+  --well-bg: #e6cbb0;
+  --tile-bg: #faebd7;
+}
+
+body[data-theme="bruce"] {
+  --desk-base: #111317;
+  --desk-grad: linear-gradient(135deg, #1b212c 0%, #0d1016 100%);
+  --card-bg: #e5e8ed;
+  --card-grid: rgba(30, 41, 59, 0.12);
+  --ink: #111827;
+  --ink-muted: #334155;
+  --nav-bg: #1e293b;
+  --tab-active-bg: #eab308;
+  --tab-active-border: #854d0e;
+  --note-1-bg: #fef08a;
+  --note-2-bg: #cbd5e1;
+  --well-bg: #cbd5e1;
+  --tile-bg: #f1f5f9;
+}
+
+body[data-theme="verdant"] {
+  --desk-base: #1d3321;
+  --desk-grad: linear-gradient(135deg, #2d4a32 0%, #16291a 100%);
+  --card-bg: #ebf5eb;
+  --card-grid: rgba(45, 106, 79, 0.14);
+  --ink: #14331b;
+  --ink-muted: #2d5a37;
+  --nav-bg: #a3c9a8;
+  --tab-active-bg: #2d6a4f;
+  --tab-active-border: #1b4332;
+  --note-1-bg: #d8f3dc;
+  --note-2-bg: #b7e4c7;
+  --well-bg: #cfe8d5;
+  --tile-bg: #f3faf3;
+}
+
+body[data-theme="fuji"] {
+  --desk-base: #2a1842;
+  --desk-grad: linear-gradient(135deg, #3c2459 0%, #201233 100%);
+  --card-bg: #ffffff;
+  --card-grid: rgba(123, 44, 191, 0.08);
+  --ink: #2d1b4e;
+  --ink-muted: #5b437a;
+  --nav-bg: #e2e4ea;
+  --tab-active-bg: #7b2cbf;
+  --tab-active-border: #4a148c;
+  --note-1-bg: #fef3c7;
+  --note-2-bg: #f3e8ff;
+  --well-bg: #e5e7eb;
+  --tile-bg: #faf8ff;
+}
+
+body {
+  font-family: 'Nunito', 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--desk-base);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.08) 0px,
+      rgba(0, 0, 0, 0.08) 2px,
+      transparent 2px,
+      transparent 110px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.05) 0px,
+      rgba(255, 255, 255, 0.05) 1px,
+      transparent 1px,
+      transparent 26px
+    ),
+    var(--desk-grad);
+  color: var(--ink);
+  transition: background-color 0.25s ease;
+}
+
+h1, h2, h3, .font-toon {
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+}
+
+.theme-bar {
+  background-color: var(--nav-bg);
+}
+
+body[data-theme="halloween"] .theme-bar .tab-btn:not([data-active="true"]) {
+  color: #fde6cc;
+}
+body[data-theme="halloween"] .theme-bar .tab-btn:not([data-active="true"]):hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+body[data-theme="halloween"] footer.theme-bar {
+  color: #fde6cc;
+}
+body[data-theme="halloween"] footer.theme-bar strong {
+  color: #ffd166;
+}
+
+body[data-theme="bruce"] .theme-bar .tab-btn:not([data-active="true"]) {
+  color: #e2e8f0;
+}
+body[data-theme="bruce"] .theme-bar .tab-btn:not([data-active="true"]):hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+body[data-theme="bruce"] .theme-bar .tab-btn[data-active="true"] {
+  color: #111827;
+}
+body[data-theme="bruce"] footer.theme-bar {
+  color: #e2e8f0;
+}
+body[data-theme="bruce"] footer.theme-bar strong {
+  color: #facc15;
+}
+
+/* Tattered cartoon scrapbook page with deckle/jagged paper edges */
+.scrapbook-card {
+  position: relative;
+  background-color: var(--card-bg);
+  background-image:
+    linear-gradient(var(--card-grid) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(176, 137, 104, 0.10) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 6px 0 var(--ink), 0 12px 22px rgba(42, 24, 10, 0.25);
+}
+
+/* Jagged torn paper top & bottom accent strips */
+.torn-edge-top::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -8px;
+  height: 8px;
+  background:
+    linear-gradient(135deg, var(--card-bg) 50%, transparent 50%) 0 0 / 14px 8px repeat-x,
+    linear-gradient(225deg, var(--card-bg) 50%, transparent 50%) 0 0 / 14px 8px repeat-x;
+  filter: drop-shadow(0 2px 0 var(--ink));
+  pointer-events: none;
+}
+
+/* Spiral notebook rings along the top of the header page */
+.spiral-rings {
+  display: flex;
+  justify-content: space-evenly;
+  padding: 0 24px;
+  margin-bottom: -12px;
+  position: relative;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.spiral-ring {
+  width: 14px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: linear-gradient(90deg, #f3efe6 0%, #cfc6b4 55%, #9e9381 100%);
+  box-shadow: 1px 2px 0 rgba(74, 46, 22, 0.35);
+}
+
+/* Cardstock sticky notes with slight organic tilt */
+.sticky-note-yellow {
+  background-color: var(--note-1-bg);
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 23px,
+    rgba(176, 137, 104, 0.2) 24px
+  );
+  border: 3px solid var(--ink);
+  box-shadow: 4px 5px 0 var(--ink);
+  transform: rotate(-0.5deg);
+}
+
+.sticky-note-coral {
+  background-color: var(--note-2-bg);
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 23px,
+    rgba(140, 47, 27, 0.14) 24px
+  );
+  border: 3px solid var(--ink);
+  box-shadow: 4px 5px 0 var(--ink);
+  transform: rotate(0.5deg);
+}
+
+/* Chunky toon buttons */
+.toon-btn {
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.toon-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.toon-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* Masking / washi tape with jagged ends */
+.washi-tape {
+  position: absolute;
+  top: -12px;
+  width: 72px;
+  height: 22px;
+  background: rgba(134, 189, 120, 0.85);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(74, 46, 22, 0.28);
+  clip-path: polygon(4% 0%, 96% 0%, 100% 25%, 95% 50%, 100% 75%, 96% 100%, 4% 100%, 0% 75%, 5% 50%, 0% 25%);
+  pointer-events: none;
+}
+
+/* Subtle scrapbook corner photo-mount accents on chore tiles */
+.chore-tile-tilt-even {
+  transform: rotate(-0.5deg);
+}
+.chore-tile-tilt-odd {
+  transform: rotate(0.5deg);
+}
+.chore-tile-tilt-even:hover,
+.chore-tile-tilt-odd:hover {
+  transform: rotate(0deg) translateY(-1px);
+}
+
+/* Custom horizontal scrollbar for sticker album */
+#sticker-scroll-wrap::-webkit-scrollbar,
+#pages-inventory-scroll::-webkit-scrollbar,
+#level-progress-scroll::-webkit-scrollbar {
+  height: 10px;
+}
+#sticker-scroll-wrap::-webkit-scrollbar-track,
+#pages-inventory-scroll::-webkit-scrollbar-track,
+#level-progress-scroll::-webkit-scrollbar-track {
+  background: #ebd7b2;
+  border-radius: 999px;
+  border: 2px solid #6b4226;
+}
+#sticker-scroll-wrap::-webkit-scrollbar-thumb,
+#pages-inventory-scroll::-webkit-scrollbar-thumb,
+#level-progress-scroll::-webkit-scrollbar-thumb {
+  background: #8c5a32;
+  border-radius: 999px;
+  border: 2px solid #ebd7b2;
+}
+
+@keyframes sticker-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.1) rotate(-18deg) translateY(-6px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.92) rotate(6deg) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg) translateY(0);
+  }
+}
+
+.animate-sticker-stamp {
+  animation: sticker-stamp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes level-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18) rotate(-2deg); }
+  70% { transform: scale(0.96) rotate(1deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.animate-level-pop {
+  animation: level-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes particle-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6) rotate(0deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(1.15) rotate(var(--rot));
+  }
+}
+
+.xp-particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 50;
+  animation: particle-burst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+html, body, button, a, [role="button"] {
+  touch-action: manipulation;
+}
+input, select, textarea {
+  font-size: 16px !important;
+}

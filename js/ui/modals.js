@@ -1,0 +1,481 @@
+import {
+  THEMES,
+  STICKERS,
+  XP_REWARDS,
+  getStickerById,
+  getXpForNextLevel,
+  getCumulativeXpForLevel,
+  getTitleForLevel,
+} from '../catalogs.js';
+import { dom } from '../dom.js';
+import {
+  state,
+  setState,
+  saveState,
+  normalizeLoadedState,
+  getRealTodayKey,
+  formatReadableDate,
+  getChoresForDate,
+  getTotalPlacedStickers,
+  isVacationToday,
+  getWeekRangeForDate,
+  awardSticker,
+  checkCollector10Achievement,
+  grantXp,
+  setLastAnimatedKey,
+  advanceDayCore,
+} from '../state.js';
+import {
+  turboStatus,
+  setTurboStatus,
+  setTurboRemainingSeconds,
+  clearTurboTimer,
+  restoreTurboTimerIfRunning,
+} from '../turbo.js';
+import { clearSelectedInventorySticker } from './pages.js';
+import { render } from './render.js';
+
+export function applyTheme() {
+  const current = THEMES.find(t => t.id === state.theme);
+  if (!current || state.level < current.unlockLevel) {
+    state.theme = 'standard';
+  }
+  document.body.dataset.theme = state.theme;
+}
+
+export function renderStats() {
+  const totalStickersCollected = Object.values(state.stickerCounts).reduce((sum, n) => sum + n, 0);
+  const uniqueDiscovered = STICKERS.filter(st => (state.stickerCounts[st.id] || 0) > 0).length;
+  const totalCalendarStickers = getTotalPlacedStickers();
+  const totalPagesStickers = state.scrapbookPages.reduce((sum, pg) => sum + pg.length, 0);
+  const totalXpEarned = getCumulativeXpForLevel(state.level) + state.xp;
+
+  const statCards = [
+    { label: 'Current Level', value: `Lv. ${state.level}`, sub: getTitleForLevel(state.level), icon: '⭐' },
+    { label: 'Lifetime XP', value: `${totalXpEarned} XP`, sub: `Day ${state.day}`, icon: '✨' },
+    { label: 'Current Streak', value: `${state.streak}d`, sub: `${state.streakSavers || 0} Streak Savers`, icon: '🔥' },
+    { label: 'Stickers Found', value: `${uniqueDiscovered} / ${STICKERS.length}`, sub: `${totalStickersCollected} total collected`, icon: '🏅' },
+    { label: 'Calendar & Pages', value: `${totalCalendarStickers + totalPagesStickers}`, sub: `${totalCalendarStickers} cal · ${totalPagesStickers} pages`, icon: '📖' },
+    { label: 'Turbos Beat', value: `${state.turboCompletedCount || 0}`, sub: `${state.completedChoreDates.length} 100% chore days`, icon: '⚡' }
+  ];
+
+  dom.statsGrid.innerHTML = '';
+  statCards.forEach(st => {
+    const card = document.createElement('div');
+    card.className = 'rounded-2xl border-2 border-[#c9a97c] bg-[#fff5e0] p-3 text-center space-y-1';
+    const ic = document.createElement('div');
+    ic.className = 'text-2xl leading-none';
+    ic.textContent = st.icon;
+    const val = document.createElement('div');
+    val.className = 'text-lg font-extrabold font-toon text-[#4a2e16] leading-tight';
+    val.textContent = st.value;
+    const lbl = document.createElement('div');
+    lbl.className = 'text-[11px] font-extrabold text-[#7f5539]';
+    lbl.textContent = st.label;
+    const sub = document.createElement('div');
+    sub.className = 'text-[10px] font-semibold text-[#9c7858]';
+    sub.textContent = st.sub;
+    card.appendChild(ic);
+    card.appendChild(val);
+    card.appendChild(lbl);
+    card.appendChild(sub);
+    dom.statsGrid.appendChild(card);
+  });
+}
+
+export function renderDebugMenu() {
+  const enabled = Boolean(state.showDebugMenu);
+  if (enabled) {
+    dom.debugFooter.classList.remove('hidden');
+    dom.settingsDebugToggle.textContent = 'On';
+    dom.settingsDebugToggle.className =
+      'toon-btn px-3.5 py-2 rounded-xl bg-[#6a994e] hover:bg-[#588157] text-white text-xs font-extrabold cursor-pointer';
+  } else {
+    dom.debugFooter.classList.add('hidden');
+    dom.settingsDebugToggle.textContent = 'Off';
+    dom.settingsDebugToggle.className =
+      'toon-btn px-3.5 py-2 rounded-xl bg-[#f3e5c7] hover:bg-[#e8d2ab] text-[#5c371c] text-xs font-extrabold cursor-pointer';
+  }
+}
+
+export function renderThemes() {
+  dom.themesGrid.innerHTML = '';
+  THEMES.forEach(t => {
+    const isUnlocked = state.level >= t.unlockLevel;
+    const isSelected = state.theme === t.id && isUnlocked;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.disabled = !isUnlocked;
+    card.className = `rounded-2xl border-[2.5px] p-4 text-left flex flex-col justify-between gap-3 transition ${
+      !isUnlocked
+        ? 'border-dashed border-[#b08968] bg-[#f3e5c7]/65 opacity-65 cursor-not-allowed'
+        : isSelected
+        ? 'border-[#4a2e16] bg-[#fff5d6] shadow-[0_4px_0_#4a2e16] ring-2 ring-[#6a994e] cursor-pointer'
+        : 'border-[#8c5a32] bg-[#fffaf0] hover:bg-[#fff3d6] shadow-[0_3px_0_#8c5a32] cursor-pointer'
+    }`;
+
+    const top = document.createElement('div');
+    top.className = 'flex items-center justify-between gap-2';
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'flex items-center gap-2';
+    const em = document.createElement('span');
+    em.className = `text-2xl leading-none ${isUnlocked ? '' : 'grayscale opacity-60'}`;
+    em.textContent = isUnlocked ? t.emoji : '🔒';
+    const nm = document.createElement('span');
+    nm.className = 'text-sm font-extrabold text-[#4a2e16]';
+    nm.textContent = t.name;
+    titleWrap.appendChild(em);
+    titleWrap.appendChild(nm);
+
+    const pill = document.createElement('span');
+    pill.className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
+      !isUnlocked
+        ? 'bg-[#e8d2ab] text-[#6b4226] border-[#b08968]'
+        : isSelected
+        ? 'bg-[#dff2d8] text-[#2d4f27] border-[#6a994e]'
+        : 'bg-[#f7ecd5] text-[#7f5539] border-[#c9a97c]'
+    }`;
+    pill.textContent = !isUnlocked ? `Lv. ${t.unlockLevel}` : isSelected ? 'Active' : 'Select';
+    top.appendChild(titleWrap);
+    top.appendChild(pill);
+
+    const desc = document.createElement('p');
+    desc.className = 'text-xs font-semibold text-[#7f5539] leading-snug';
+    desc.textContent = isUnlocked ? t.desc : `Unlocks at Level ${t.unlockLevel}`;
+
+    const swatchRow = document.createElement('div');
+    swatchRow.className = `flex items-center gap-1.5 ${isUnlocked ? '' : 'opacity-60'}`;
+    t.swatches.forEach(hex => {
+      const sw = document.createElement('span');
+      sw.className = 'w-5 h-5 rounded-full border-2 border-[#4a2e16]';
+      sw.style.backgroundColor = hex;
+      swatchRow.appendChild(sw);
+    });
+
+    card.appendChild(top);
+    card.appendChild(desc);
+    card.appendChild(swatchRow);
+    if (isUnlocked) {
+      card.addEventListener('click', () => {
+        state.theme = t.id;
+        saveState();
+        render();
+      });
+    }
+    dom.themesGrid.appendChild(card);
+  });
+}
+
+export function spawnLevelUpParticles() {
+  const symbols = ['✨', '⭐', '🌟', '🎉', '🍂', '💫'];
+  for (let i = 0; i < 16; i++) {
+    const p = document.createElement('span');
+    p.className = 'xp-particle';
+    p.textContent = symbols[i % symbols.length];
+    const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.35;
+    const distance = 45 + Math.random() * 55;
+    const tx = Math.round(Math.cos(angle) * distance);
+    const ty = Math.round(Math.sin(angle) * distance - 12);
+    const rot = Math.round((Math.random() - 0.5) * 160);
+    p.style.setProperty('--tx', `${tx}px`);
+    p.style.setProperty('--ty', `${ty}px`);
+    p.style.setProperty('--rot', `${rot}deg`);
+    dom.windDownXpCard.appendChild(p);
+    setTimeout(() => p.remove(), 900);
+  }
+}
+
+export function openWindDownSplash() {
+  if (state.windDownDoneToday) return;
+  clearTurboTimer();
+  if (turboStatus === 'running') {
+    setTurboStatus('idle');
+  }
+
+  const startLevel = state.level;
+  const startXp = state.xp;
+
+  const todayChores = getChoresForDate(state.currentDate);
+  const doneCount = todayChores.filter(c => c.done).length;
+  const totalChores = todayChores.length;
+  const allDone = totalChores > 0 && doneCount === totalChores;
+
+  const choreXp = todayChores
+    .filter(c => c.done)
+    .reduce((sum, c) => sum + (typeof c.xpValue === 'number' ? c.xpValue : XP_REWARDS.chore), 0);
+  const allBonusXp = allDone ? XP_REWARDS.allChoresBonus : 0;
+  const vac = isVacationToday();
+  const dcXp = state.challengeDoneToday ? (vac ? XP_REWARDS.vacationDailyChallenge : XP_REWARDS.dailyChallenge) : 0;
+  const tcXp = state.turboDoneToday ? (vac ? XP_REWARDS.vacationMeditation : XP_REWARDS.turboChallenge) : 0;
+  const wdXp = XP_REWARDS.windDownBonus;
+  const totalGained = choreXp + allBonusXp + dcXp + tcXp + wdXp;
+
+  state.windDownStreak += 1;
+  if (state.windDownStreak === 3) {
+    awardSticker(getStickerById('wd_3streak'));
+  }
+  if (!state.windDownDays.includes(state.currentDate)) {
+    state.windDownDays.push(state.currentDate);
+  }
+  const { weekRow: wdWeekRow, days: wdWeekDays } = getWeekRangeForDate(state.currentDate);
+  if (
+    wdWeekDays.every(d => d !== null && state.windDownDays.includes(d)) &&
+    !state.wdWeekAwarded.includes(wdWeekRow)
+  ) {
+    state.wdWeekAwarded.push(wdWeekRow);
+    awardSticker(getStickerById('wd_7week'));
+  }
+
+  state.windDownDoneToday = true;
+  const leveledUp = grantXp(totalGained);
+  const endLevel = state.level;
+  const endXp = state.xp;
+  saveState();
+  render();
+
+  dom.windDownDaySubtitle.textContent = `${formatReadableDate(state.currentDate)} (Day ${state.day})`;
+
+  const rows = [
+    [`Chores Completed (${doneCount}/${totalChores})`, `+${choreXp} XP`],
+    ['All-Chores Bonus', allBonusXp > 0 ? `+${allBonusXp} XP` : '0 XP'],
+    ['Daily Challenge', dcXp > 0 ? `+${dcXp} XP` : '0 XP'],
+    ['Turbo Challenge', tcXp > 0 ? `+${tcXp} XP` : '0 XP'],
+    ['🌙 Wind Down Bonus', `+${wdXp} XP`]
+  ];
+
+  dom.windDownBreakdown.innerHTML = '';
+  rows.forEach(([label, val]) => {
+    const row = document.createElement('div');
+    row.className = 'flex items-center justify-between';
+    const lSpan = document.createElement('span');
+    lSpan.textContent = label;
+    const vSpan = document.createElement('span');
+    vSpan.textContent = val;
+    vSpan.className = val === '0 XP' ? 'text-[#9c7858]' : 'text-[#3c6e31]';
+    row.appendChild(lSpan);
+    row.appendChild(vSpan);
+    dom.windDownBreakdown.appendChild(row);
+  });
+
+  const totalRow = document.createElement('div');
+  totalRow.className = 'flex items-center justify-between pt-2 border-t-2 border-[#c9a97c] text-sm font-extrabold text-[#4a2e16]';
+  const tLabel = document.createElement('span');
+  tLabel.textContent = 'Total XP Gained';
+  const tVal = document.createElement('span');
+  tVal.textContent = `+${totalGained} XP`;
+  tVal.className = 'text-[#3c6e31]';
+  totalRow.appendChild(tLabel);
+  totalRow.appendChild(tVal);
+  dom.windDownBreakdown.appendChild(totalRow);
+
+  // Initialize XP bar at pre-Wind-Down values before animating
+  const startNeeded = getXpForNextLevel(startLevel);
+  const startPct = Math.min(100, Math.round((startXp / startNeeded) * 100));
+  dom.windDownLevelLabel.textContent = `Lv. ${startLevel} · ${getTitleForLevel(startLevel)}`;
+  dom.windDownXpText.textContent = `${startXp} / ${startNeeded} XP`;
+  dom.windDownXpBar.style.transition = 'none';
+  dom.windDownXpBar.style.width = `${startPct}%`;
+  dom.windDownLevelupCallout.classList.add('hidden');
+  dom.windDownLevelLabel.classList.remove('animate-level-pop');
+
+  const pendingCount = state.pendingStickers.length;
+  const finalBtnLabel =
+    pendingCount > 0
+      ? `🎁 Unwrap Stickers (${pendingCount}) →`
+      : 'Good Job and Good Night!';
+  dom.windDownNextBtn.textContent = '✨ Tallying XP...';
+  dom.windDownNextBtn.disabled = true;
+
+  dom.windDownStepSummary.classList.remove('hidden');
+  dom.windDownStepUnwrap.classList.add('hidden');
+  dom.windDownModal.classList.remove('hidden');
+
+  // Short pause after splash loads, then animate XP gain & level-up particles
+  setTimeout(() => {
+    dom.windDownXpBar.style.transition = 'width 650ms cubic-bezier(0.22, 1, 0.36, 1)';
+    if (leveledUp) {
+      dom.windDownXpBar.style.width = '100%';
+      dom.windDownXpText.textContent = `${startNeeded} / ${startNeeded} XP`;
+
+      setTimeout(() => {
+        spawnLevelUpParticles();
+        dom.windDownLevelLabel.textContent = `Lv. ${endLevel} · ${getTitleForLevel(endLevel)}`;
+        dom.windDownLevelLabel.classList.add('animate-level-pop');
+        dom.windDownLevelupCallout.textContent = `🎊 Level Up! You are now Lv. ${endLevel} — ${getTitleForLevel(endLevel)}!`;
+        dom.windDownLevelupCallout.classList.remove('hidden');
+
+        const endNeeded = getXpForNextLevel(endLevel);
+        const endPct = Math.min(100, Math.round((endXp / endNeeded) * 100));
+        dom.windDownXpBar.style.transition = 'none';
+        dom.windDownXpBar.style.width = '0%';
+        void dom.windDownXpBar.offsetWidth; // Force reflow before second fill
+        dom.windDownXpBar.style.transition = 'width 550ms cubic-bezier(0.22, 1, 0.36, 1)';
+        dom.windDownXpBar.style.width = `${endPct}%`;
+        dom.windDownXpText.textContent = `${endXp} / ${endNeeded} XP`;
+
+        setTimeout(() => {
+          dom.windDownNextBtn.textContent = finalBtnLabel;
+          dom.windDownNextBtn.disabled = false;
+        }, 450);
+      }, 680);
+    } else {
+      const endNeeded = getXpForNextLevel(endLevel);
+      const endPct = Math.min(100, Math.round((endXp / endNeeded) * 100));
+      dom.windDownXpBar.style.width = `${endPct}%`;
+      dom.windDownXpText.textContent = `${endXp} / ${endNeeded} XP`;
+
+      setTimeout(() => {
+        dom.windDownNextBtn.textContent = finalBtnLabel;
+        dom.windDownNextBtn.disabled = false;
+      }, 680);
+    }
+  }, 450);
+}
+
+export function showWindDownUnwrapStep() {
+  const pending = state.pendingStickers;
+  if (pending.length === 0) {
+    closeWindDownAndAdvanceDay();
+    return;
+  }
+
+  dom.windDownStepSummary.classList.add('hidden');
+  dom.windDownStepUnwrap.classList.remove('hidden');
+  dom.windDownUnwrapBtn.classList.remove('hidden');
+  dom.windDownUnwrapBtn.disabled = false;
+  dom.windDownCloseBtn.classList.add('hidden');
+
+  dom.windDownStickerGrid.innerHTML = '';
+  pending.forEach(() => {
+    const card = document.createElement('div');
+    card.className =
+      'rounded-2xl border-2 border-dashed border-[#8c5a32] bg-[#fff5e0] p-3 flex flex-col items-center justify-center text-center min-h-[96px]';
+    const gift = document.createElement('div');
+    gift.className = 'text-3xl mb-1';
+    gift.textContent = '🎁';
+    const label = document.createElement('div');
+    label.className = 'text-xs font-extrabold text-[#7f5539]';
+    label.textContent = 'Mystery Sticker';
+    card.appendChild(gift);
+    card.appendChild(label);
+    dom.windDownStickerGrid.appendChild(card);
+  });
+}
+
+export function unwrapAllInWindDown() {
+  if (state.pendingStickers.length === 0) return;
+  const queue = [...state.pendingStickers];
+  state.pendingStickers = [];
+  dom.windDownUnwrapBtn.disabled = true;
+
+  dom.windDownStickerGrid.innerHTML = '';
+  queue.forEach(item => {
+    const targetDay = item.day || state.currentDate;
+    state.stickerCounts[item.stickerId] = (state.stickerCounts[item.stickerId] || 0) + 1;
+    state.stickerInventory[item.stickerId] = (state.stickerInventory[item.stickerId] || 0) + 1;
+    checkCollector10Achievement();
+    if (!state.calendarStickers[targetDay]) {
+      state.calendarStickers[targetDay] = [];
+    }
+    state.calendarStickers[targetDay].push(item.stickerId);
+
+    const sticker = getStickerById(item.stickerId);
+    if (!sticker) return;
+    const card = document.createElement('div');
+    card.className = `rounded-2xl border-2 p-3 flex flex-col items-center justify-center text-center min-h-[96px] animate-sticker-stamp ${sticker.cardClass}`;
+    const em = document.createElement('div');
+    em.className = 'text-3xl mb-1';
+    em.textContent = sticker.emoji;
+    const nm = document.createElement('div');
+    nm.className = 'text-xs font-extrabold text-[#4a2e16] leading-tight';
+    nm.textContent = sticker.name;
+    const rb = document.createElement('span');
+    rb.className = `mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${sticker.badgeClass}`;
+    rb.textContent = sticker.rarity;
+    card.appendChild(em);
+    card.appendChild(nm);
+    card.appendChild(rb);
+    dom.windDownStickerGrid.appendChild(card);
+  });
+
+  saveState();
+  render();
+  dom.windDownUnwrapBtn.classList.add('hidden');
+  dom.windDownCloseBtn.classList.remove('hidden');
+}
+
+export function closeWindDownAndAdvanceDay() {
+  dom.windDownModal.classList.add('hidden');
+  saveState();
+  render();
+}
+
+export function simulateNextDay() {
+  advanceDayCore(true);
+  render();
+}
+
+export function showSettingsSaveStatus(message, isError = false) {
+  dom.settingsSaveStatus.textContent = message;
+  dom.settingsSaveStatus.className = `text-xs font-extrabold ${
+    isError ? 'text-[#8c2f1b]' : 'text-[#2d4f27]'
+  }`;
+  dom.settingsSaveStatus.classList.remove('hidden');
+}
+
+export function exportSaveFile() {
+  const payload = {
+    app: 'Chore Quest',
+    version: '1.0.1',
+    exportedAt: new Date().toISOString(),
+    state
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `chore-quest-save-${state.currentDate || getRealTodayKey()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showSettingsSaveStatus('Save exported!');
+}
+
+export function handleImportSaveFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || ''));
+      const candidate = parsed && typeof parsed === 'object' && parsed.state && typeof parsed.state === 'object'
+        ? parsed.state
+        : parsed;
+      if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+        showSettingsSaveStatus('Invalid save file — expected a Chore Quest JSON object.', true);
+        return;
+      }
+      const hasExpectedKeys =
+        'level' in candidate || 'chores' in candidate || 'calendarStickers' in candidate || 'day' in candidate;
+      if (!hasExpectedKeys) {
+        showSettingsSaveStatus('Invalid save file — missing Chore Quest save fields.', true);
+        return;
+      }
+      clearTurboTimer();
+      setTurboStatus('idle');
+      setTurboRemainingSeconds(0);
+      setLastAnimatedKey(null);
+      clearSelectedInventorySticker();
+      setState(normalizeLoadedState(candidate));
+      saveState();
+      restoreTurboTimerIfRunning();
+      render();
+      showSettingsSaveStatus(`Save imported! (Lv. ${state.level} · Day ${state.day})`);
+    } catch (err) {
+      showSettingsSaveStatus('Could not read save file — invalid JSON.', true);
+    } finally {
+      dom.settingsImportInput.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
