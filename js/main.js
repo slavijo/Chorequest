@@ -327,3 +327,4 @@ document.addEventListener('visibilitychange', () => {
 // Sync date after all state variables are initialized, restore any running timer, then render
 syncToRealDate();
 restoreTurboTimerIfRunning();
+render();
