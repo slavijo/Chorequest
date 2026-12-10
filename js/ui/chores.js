@@ -49,7 +49,7 @@ export function renderTurboChallenge() {
   dom.turboTitle.textContent = turbo.title;
 
   if (state.turboDoneToday) {
-    turboStatus = 'done';
+    setTurboStatus('done');
     dom.turboBtnLabel.textContent = 'Completed';
     dom.turboTimerBadge.textContent = '✓';
     dom.turboRewardText.textContent =
