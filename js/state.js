@@ -374,6 +374,7 @@ export function checkCollector10Achievement() {
 }
 
 export function calculateTodayBankedXp() {
+  if (state.windDownDoneToday) return 0;
   const todayChores = getChoresForDate(state.currentDate);
   const doneCount = todayChores.filter(c => c.done).length;
   const allDone = todayChores.length > 0 && doneCount === todayChores.length;
