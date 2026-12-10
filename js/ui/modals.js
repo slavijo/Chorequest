@@ -1,6 +1,10 @@
 import {
   THEMES,
   STICKERS,
+  RANDOM_STICKERS,
+  PAGES_CONFIG,
+  STREAK_SAVER_LEVELS,
+  EPIC_PULL_LEVELS,
   XP_REWARDS,
   getStickerById,
   getXpForNextLevel,
@@ -185,6 +189,60 @@ export function spawnLevelUpParticles() {
   }
 }
 
+function renderWindDownLevelUpCallout(startLevel, endLevel) {
+  const callout = dom.windDownLevelupCallout;
+  callout.innerHTML = '';
+
+  const headline = document.createElement('div');
+  headline.className = 'text-center text-xs font-extrabold text-[#2d4f27]';
+  headline.textContent = `🎊 Level Up! You are now Lv. ${endLevel} — ${getTitleForLevel(endLevel)}!`;
+  callout.appendChild(headline);
+
+  const unlocks = [];
+  for (let lvl = startLevel + 1; lvl <= endLevel; lvl++) {
+    if (getTitleForLevel(lvl) !== getTitleForLevel(lvl - 1)) {
+      unlocks.push({ label: `⭐ Title: ${getTitleForLevel(lvl)}`, cls: 'bg-[#ffe89e] text-[#7a3e0e] border-[#d98a1c]' });
+    }
+    const theme = THEMES.find(t => t.unlockLevel === lvl && t.id !== 'standard');
+    if (theme) {
+      unlocks.push({ label: `${theme.emoji} Theme: ${theme.name}`, cls: 'bg-[#f0dcff] text-[#5a2282] border-[#9d4edd]' });
+    }
+    const page = PAGES_CONFIG.find(p => p.unlockLevel === lvl && p.id !== 'blank');
+    if (page) {
+      unlocks.push({ label: `📖 Page: ${page.name}`, cls: 'bg-[#d8effc] text-[#1d4e7a] border-[#4ea8de]' });
+    }
+    if (STREAK_SAVER_LEVELS.includes(lvl)) {
+      unlocks.push({ label: '🛡️ +1 Streak Saver', cls: 'bg-[#d8effc] text-[#1d4e7a] border-[#4ea8de]' });
+    }
+    if (EPIC_PULL_LEVELS[lvl]) {
+      const cnt = EPIC_PULL_LEVELS[lvl];
+      unlocks.push({ label: `🔮 +${cnt} Epic+ Pull${cnt > 1 ? 's' : ''}`, cls: 'bg-[#f0dcff] text-[#5a2282] border-[#9d4edd]' });
+    }
+    const newStickers = RANDOM_STICKERS.filter(st => st.unlockLevel === lvl);
+    if (newStickers.length > 0) {
+      const icons = newStickers.map(st => st.emoji).join(' ');
+      unlocks.push({ label: `+${newStickers.length} Stickers (${icons})`, cls: 'bg-[#fff5e0] text-[#5c371c] border-[#c9a97c]' });
+    }
+  }
+
+  if (unlocks.length > 0) {
+    const sub = document.createElement('div');
+    sub.className = 'text-[10px] font-extrabold uppercase tracking-wider text-[#3c6e31] mt-2 mb-1 text-center';
+    sub.textContent = 'Unlocked!';
+    callout.appendChild(sub);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'flex flex-wrap items-center justify-center gap-1.5';
+    unlocks.forEach(u => {
+      const pill = document.createElement('span');
+      pill.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${u.cls}`;
+      pill.textContent = u.label;
+      wrap.appendChild(pill);
+    });
+    callout.appendChild(wrap);
+  }
+}
+
 export function openWindDownSplash() {
   if (state.windDownDoneToday) return;
   clearTurboTimer();
@@ -301,7 +359,7 @@ export function openWindDownSplash() {
         spawnLevelUpParticles();
         dom.windDownLevelLabel.textContent = `Lv. ${endLevel} · ${getTitleForLevel(endLevel)}`;
         dom.windDownLevelLabel.classList.add('animate-level-pop');
-        dom.windDownLevelupCallout.textContent = `🎊 Level Up! You are now Lv. ${endLevel} — ${getTitleForLevel(endLevel)}!`;
+        renderWindDownLevelUpCallout(startLevel, endLevel);
         dom.windDownLevelupCallout.classList.remove('hidden');
 
         const endNeeded = getXpForNextLevel(endLevel);
