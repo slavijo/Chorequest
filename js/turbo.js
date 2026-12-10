@@ -3,7 +3,7 @@ import { getTurboSecondsForChore } from './catalogs.js';
 import { state, saveState, getChoresForDate, isVacationToday, rollRandomSticker, awardSticker } from './state.js';
 import { render, renderTurboOnly } from './ui/render.js';
 
-export let turboStatus = state.turboDoneToday ? 'done' : 'idle';
+export let turboStatus = 'idle';
 export let turboRemainingSeconds = 0;
 export let turboEndTimestamp = null;
 let turboIntervalId = null;
@@ -140,7 +140,11 @@ export function startTurboInterval(turbo) {
 }
 
 export function restoreTurboTimerIfRunning() {
-  if (state.turboDoneToday || !state.turboEndTimestamp) return;
+  if (state.turboDoneToday) {
+    turboStatus = 'done';
+    return;
+  }
+  if (!state.turboEndTimestamp) return;
   const turbo = getTodaysTurboChallenge();
   if (turbo.allDone) {
     state.turboEndTimestamp = null;
