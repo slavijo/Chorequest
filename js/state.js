@@ -59,6 +59,7 @@ export function createInitialState() {
     currentDate: todayKey,
     selectedDate: todayKey,
     windDownDoneToday: false,
+    pendingMorningRecap: null,
     showDebugMenu: false,
     completedChoreDates: [],
     streakSavedDates: [],
@@ -421,17 +422,42 @@ export function advanceDayCore(grantBankedXp, skipRender = false) {
     state.windDownStreak = 0;
   }
   const finishedDay = state.day;
-  const earnedToday = calculateTodayBankedXp();
+  const finishedDate = state.currentDate;
+  const startLevel = state.level;
+  const startXp = state.xp;
+  const doneCount = todayChores.filter(c => c.done).length;
+  const totalChores = todayChores.length;
+  const allDone = totalChores > 0 && doneCount === totalChores;
+  const choreXp = todayChores
+    .filter(c => c.done)
+    .reduce((sum, c) => sum + (typeof c.xpValue === 'number' ? c.xpValue : XP_REWARDS.chore), 0);
+  const allBonusXp = allDone ? XP_REWARDS.allChoresBonus : 0;
+  const vac = isVacationToday();
+  const dcXp = state.challengeDoneToday ? (vac ? XP_REWARDS.vacationDailyChallenge : XP_REWARDS.dailyChallenge) : 0;
+  const tcXp = state.turboDoneToday ? (vac ? XP_REWARDS.vacationMeditation : XP_REWARDS.turboChallenge) : 0;
+  const earnedToday = grantBankedXp ? (choreXp + allBonusXp + dcXp + tcXp) : 0;
+
   state.levelUpMessage = null;
   state.endOfDayMessage = null;
 
-  if (grantBankedXp && earnedToday > 0) {
-    const leveledUp = grantXp(earnedToday);
-    if (leveledUp) {
-      state.levelUpMessage = `Day ${finishedDay} tally: +${earnedToday} XP! Level Up → Lv. ${state.level} (${getTitleForLevel(state.level)})!`;
-    } else {
-      state.endOfDayMessage = `Day ${finishedDay} complete! You gained +${earnedToday} XP!`;
-    }
+  if (grantBankedXp && (earnedToday > 0 || state.pendingStickers.length > 0)) {
+    const leveledUp = earnedToday > 0 ? grantXp(earnedToday) : false;
+    state.pendingMorningRecap = {
+      day: finishedDay,
+      date: finishedDate,
+      doneCount,
+      totalChores,
+      choreXp,
+      allBonusXp,
+      dcXp,
+      tcXp,
+      totalGained: earnedToday,
+      startLevel,
+      startXp,
+      endLevel: state.level,
+      endXp: state.xp,
+      leveledUp
+    };
   }
 
   clearTurboTimer();

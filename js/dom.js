@@ -25,6 +25,8 @@ export const dom = {
   dismissLevelBtn: document.getElementById('dismiss-level-btn'),
   windDownBtn: document.getElementById('wind-down-btn'),
   windDownModal: document.getElementById('wind-down-modal'),
+  windDownIcon: document.getElementById('wind-down-icon'),
+  windDownTitle: document.getElementById('wind-down-title'),
   windDownStepSummary: document.getElementById('wind-down-step-summary'),
   windDownStepUnwrap: document.getElementById('wind-down-step-unwrap'),
   windDownDaySubtitle: document.getElementById('wind-down-day-subtitle'),
@@ -36,7 +38,9 @@ export const dom = {
   windDownLevelupCallout: document.getElementById('wind-down-levelup-callout'),
   windDownNextBtn: document.getElementById('wind-down-next-btn'),
   windDownStickerGrid: document.getElementById('wind-down-sticker-grid'),
+  windDownUnwrapActions: document.getElementById('wind-down-unwrap-actions'),
   windDownUnwrapBtn: document.getElementById('wind-down-unwrap-btn'),
+  windDownSkipUnwrapBtn: document.getElementById('wind-down-skip-unwrap-btn'),
   windDownCloseBtn: document.getElementById('wind-down-close-btn'),
   celebrationBanner: document.getElementById('celebration-banner'),
   celebrationText: document.getElementById('celebration-text'),
@@ -131,7 +135,7 @@ export const dom = {
   settingsResetBtn: document.getElementById('settings-reset-btn'),
   settingsDebugToggle: document.getElementById('settings-debug-toggle'),
   debugFooter: document.getElementById('debug-footer'),
-tabPanels: {
+  tabPanels: {
     chores: document.getElementById('tab-panel-chores'),
     calendar: document.getElementById('tab-panel-calendar'),
     stickers: document.getElementById('tab-panel-stickers'),

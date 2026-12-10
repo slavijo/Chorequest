@@ -48,6 +48,7 @@ import {
 } from './ui/pages.js';
 import {
   renderDebugMenu,
+  openMorningRecapIfPending,
   openWindDownSplash,
   showWindDownUnwrapStep,
   unwrapAllInWindDown,
@@ -189,6 +190,7 @@ dom.dismissLevelBtn.addEventListener('click', () => {
 dom.windDownBtn.addEventListener('click', openWindDownSplash);
 dom.windDownNextBtn.addEventListener('click', showWindDownUnwrapStep);
 dom.windDownUnwrapBtn.addEventListener('click', unwrapAllInWindDown);
+dom.windDownSkipUnwrapBtn.addEventListener('click', closeWindDownAndAdvanceDay);
 dom.windDownCloseBtn.addEventListener('click', closeWindDownAndAdvanceDay);
 
 dom.epicPullBtn.addEventListener('click', openEpicPullModal);
@@ -314,6 +316,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     if (syncToRealDate()) {
       render();
+      openMorningRecapIfPending();
     }
     if (turboStatus === 'running' && turboEndTimestamp) {
       requestTurboWakeLock();
@@ -328,3 +331,4 @@ document.addEventListener('visibilitychange', () => {
 syncToRealDate();
 restoreTurboTimerIfRunning();
 render();
+openMorningRecapIfPending();
