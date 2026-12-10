@@ -69,7 +69,7 @@ export function renderTabs() {
       'py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap text-[#5c371c] hover:bg-[#f5e6c8]/60';
   }
 
-  Object.entries(tabPanels).forEach(([name, panel]) => {
+  Object.entries(dom.tabPanels).forEach(([name, panel]) => {
     if (name === state.activeTab) {
       panel.classList.remove('hidden');
     } else {
