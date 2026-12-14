@@ -182,7 +182,159 @@ export const ACHIEVEMENT_STICKERS = [
   }
 ];
 
-export const STICKERS = [...RANDOM_STICKERS, ...STREAK_STICKERS, ...ACHIEVEMENT_STICKERS];
+export const BOSS_UNLOCK_LEVEL = 5;
+export const BOSS_TILE_XP = 25;
+
+export const BOSS_STICKERS = [
+  {
+    id: 'boss_grease',
+    emoji: '🍳',
+    name: 'Grease Buster',
+    rarity: 'Boss Victory',
+    badgeClass: 'bg-[#ffe3d3] text-[#9c4221] border-[#e76f51]',
+    cardClass: 'border-[#d65a3c] bg-[#fff0e8] shadow-[0_3px_0_#e76f51]'
+  },
+  {
+    id: 'boss_clutter',
+    emoji: '🧺',
+    name: 'Closet Tamer',
+    rarity: 'Boss Victory',
+    badgeClass: 'bg-[#f0dcff] text-[#5a2282] border-[#9d4edd]',
+    cardClass: 'border-[#7b2cbf] bg-[#f7ecff] shadow-[0_3px_0_#9d4edd]'
+  },
+  {
+    id: 'boss_soap',
+    emoji: '🫧',
+    name: 'Gleam Guardian',
+    rarity: 'Boss Victory',
+    badgeClass: 'bg-[#d8effc] text-[#1d4e7a] border-[#4ea8de]',
+    cardClass: 'border-[#3a86b8] bg-[#ebf7ff] shadow-[0_3px_0_#4ea8de]'
+  },
+  {
+    id: 'boss_dust',
+    emoji: '🌪️',
+    name: 'Dust Vanquisher',
+    rarity: 'Boss Victory',
+    badgeClass: 'bg-[#ffe89e] text-[#7a3e0e] border-[#d98a1c]',
+    cardClass: 'border-[#c87d12] bg-[#fff5d1] shadow-[0_3px_0_#e09f3e]'
+  }
+];
+
+export const BOSS_CATALOG = [
+  {
+    id: 'grease_gremlin',
+    name: 'The Grease Gremlin',
+    area: 'Kitchen',
+    areaEmoji: '🍳',
+    avatar: '👹',
+    tagline: 'Lurks behind the stove & fridge, feeding on crumbs and splatters.',
+    stickerId: 'boss_grease',
+    relic: {
+      id: 'relic_spatula',
+      name: 'Golden Spatula',
+      emoji: '🥄',
+      perkText: '+2 Bonus XP on Daily Challenges',
+      bonusType: 'dailyChallenge',
+      bonusXp: 2
+    },
+    chores: [
+      { id: 'gg_stove', title: 'Scrub stovetop, grates & range hood', icon: '🔥' },
+      { id: 'gg_fridge', title: 'Purge old leftovers & wipe fridge shelves', icon: '🧊' },
+      { id: 'gg_sink', title: 'Deep-clean sink, faucet & drain', icon: '🚰' },
+      { id: 'gg_micro', title: 'Wipe inside microwave & small appliances', icon: '♨️' },
+      { id: 'gg_cabinets', title: 'Wipe cabinet fronts, handles & backsplash', icon: '🧽' },
+      { id: 'gg_floor', title: 'Sweep & mop kitchen floor', icon: '🧹' }
+    ]
+  },
+  {
+    id: 'clutter_colossus',
+    name: 'The Clutter Colossus',
+    area: 'Bedroom & Closet',
+    areaEmoji: '🛏️',
+    avatar: '🗿',
+    tagline: 'Builds towering piles of unfolded clothes and forgotten clutter.',
+    stickerId: 'boss_clutter',
+    relic: {
+      id: 'relic_hanger',
+      name: 'Velvet Hanger',
+      emoji: '🧥',
+      perkText: '+5 Bonus XP on All-Chores Bonus',
+      bonusType: 'allChoresBonus',
+      bonusXp: 5
+    },
+    chores: [
+      { id: 'cc_closet', title: 'Sort closet & pull items to donate', icon: '👕' },
+      { id: 'cc_surfaces', title: 'Clear & wipe dresser and nightstands', icon: '🪞' },
+      { id: 'cc_underbed', title: 'Clear & sweep/vacuum under the bed', icon: '🧹' },
+      { id: 'cc_bedding', title: 'Strip, wash & refresh sheets and pillows', icon: '🛏️' },
+      { id: 'cc_laundry', title: 'Finish & put away laundry backlog', icon: '🧺' },
+      { id: 'cc_dust', title: 'Dust baseboards, blinds & mirrors', icon: '✨' }
+    ]
+  },
+  {
+    id: 'soap_leviathan',
+    name: 'The Soap-Scum Leviathan',
+    area: 'Bathroom',
+    areaEmoji: '🛁',
+    avatar: '🐙',
+    tagline: 'Clings to grout lines and mirrors until a deep scrub drives it out.',
+    stickerId: 'boss_soap',
+    relic: {
+      id: 'relic_sponge',
+      name: 'Crystal Sponge',
+      emoji: '🧽',
+      perkText: '+3 Bonus XP on Wind Down Bonus',
+      bonusType: 'windDownBonus',
+      bonusXp: 3
+    },
+    chores: [
+      { id: 'sl_shower', title: 'Scrub shower/tub walls, glass & drain', icon: '🚿' },
+      { id: 'sl_toilet', title: 'Sanitize toilet bowl, tank & base', icon: '🚽' },
+      { id: 'sl_vanity', title: 'Clean vanity, sink, faucet & mirror', icon: '🪞' },
+      { id: 'sl_grout', title: 'Spot-scrub tile & grout lines', icon: '🪥' },
+      { id: 'sl_towels', title: 'Wash towels, bathmat & restock supplies', icon: '🧻' },
+      { id: 'sl_floor', title: 'Sweep & mop bathroom floor & baseboards', icon: '🧽' }
+    ]
+  },
+  {
+    id: 'dust_baron',
+    name: 'The Dust-Bunny Baron',
+    area: 'Living Room & Entry',
+    areaEmoji: '🛋️',
+    avatar: '🌪️',
+    tagline: 'Commands armies of fluff under the sofa and along the entryway.',
+    stickerId: 'boss_dust',
+    relic: {
+      id: 'relic_duster',
+      name: 'Silver Feather Duster',
+      emoji: '🪶',
+      perkText: '+3 Bonus XP on Turbo Challenges',
+      bonusType: 'turboChallenge',
+      bonusXp: 3
+    },
+    chores: [
+      { id: 'db_couch', title: 'Vacuum sofa, cushions & under cushions', icon: '🛋️' },
+      { id: 'db_shelves', title: 'Dust shelves, TV stand & electronics', icon: '📺' },
+      { id: 'db_entry', title: 'Reset entryway, shoes & coat rack', icon: '👟' },
+      { id: 'db_windows', title: 'Wipe windowsills, glass & blinds', icon: '🪟' },
+      { id: 'db_rug', title: 'Deep-vacuum rugs & corners', icon: '🧹' },
+      { id: 'db_reset', title: 'Clear catch-all baskets & coffee table', icon: '📦' }
+    ]
+  }
+];
+
+export function getBossById(id) {
+  return BOSS_CATALOG.find(b => b.id === id) || null;
+}
+
+export function getRelicById(id) {
+  for (const b of BOSS_CATALOG) {
+    if (b.relic && b.relic.id === id) return b.relic;
+  }
+  return null;
+}
+
+export const STICKERS = [...RANDOM_STICKERS, ...STREAK_STICKERS, ...ACHIEVEMENT_STICKERS, ...BOSS_STICKERS];
 
 export const DAILY_CHALLENGES = [
   'Kitchen Shine: Wipe down the kitchen counter and sink',

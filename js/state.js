@@ -4,6 +4,7 @@ import {
   DAILY_CHALLENGES,
   PAGES_CONFIG,
   XP_REWARDS,
+  BOSS_CATALOG,
   STREAK_SAVER_LEVELS,
   EPIC_PULL_LEVELS,
   CALENDAR_MIN_DATE,
@@ -101,6 +102,8 @@ export function createInitialState() {
     bossBattles: [],
     bossesDefeatedCount: 0,
     bossRelics: [],
+    bossNoticeSeenDate: null,
+    bossEveDismissedForId: null,
     tdBestWave: 0,
     tdTotalKills: 0
   };
@@ -174,6 +177,8 @@ export function normalizeLoadedState(parsed) {
       bossBattles: Array.isArray(parsed.bossBattles) ? parsed.bossBattles : [],
       bossesDefeatedCount: Number(parsed.bossesDefeatedCount) || 0,
       bossRelics: Array.isArray(parsed.bossRelics) ? parsed.bossRelics : [],
+      bossNoticeSeenDate: parsed.bossNoticeSeenDate || null,
+      bossEveDismissedForId: parsed.bossEveDismissedForId || null,
       tdBestWave: Number(parsed.tdBestWave) || 0,
       tdTotalKills: Number(parsed.tdTotalKills) || 0,
       menuOpen: false
@@ -382,10 +387,10 @@ export function calculateTodayBankedXp() {
   let total = todayChores
     .filter(c => c.done)
     .reduce((sum, c) => sum + (typeof c.xpValue === 'number' ? c.xpValue : XP_REWARDS.chore), 0);
-  if (allDone) total += XP_REWARDS.allChoresBonus;
+  if (allDone) total += XP_REWARDS.allChoresBonus + getRelicBonusXp('allChoresBonus');
   const vac = isVacationToday();
-  if (state.challengeDoneToday) total += vac ? XP_REWARDS.vacationDailyChallenge : XP_REWARDS.dailyChallenge;
-  if (state.turboDoneToday) total += vac ? XP_REWARDS.vacationMeditation : XP_REWARDS.turboChallenge;
+  if (state.challengeDoneToday) total += (vac ? XP_REWARDS.vacationDailyChallenge : XP_REWARDS.dailyChallenge) + getRelicBonusXp('dailyChallenge');
+  if (state.turboDoneToday) total += (vac ? XP_REWARDS.vacationMeditation : XP_REWARDS.turboChallenge) + getRelicBonusXp('turboChallenge');
   return total;
 }
 
@@ -431,10 +436,10 @@ export function advanceDayCore(grantBankedXp, skipRender = false) {
   const choreXp = todayChores
     .filter(c => c.done)
     .reduce((sum, c) => sum + (typeof c.xpValue === 'number' ? c.xpValue : XP_REWARDS.chore), 0);
-  const allBonusXp = allDone ? XP_REWARDS.allChoresBonus : 0;
+  const allBonusXp = allDone ? XP_REWARDS.allChoresBonus + getRelicBonusXp('allChoresBonus') : 0;
   const vac = isVacationToday();
-  const dcXp = state.challengeDoneToday ? (vac ? XP_REWARDS.vacationDailyChallenge : XP_REWARDS.dailyChallenge) : 0;
-  const tcXp = state.turboDoneToday ? (vac ? XP_REWARDS.vacationMeditation : XP_REWARDS.turboChallenge) : 0;
+  const dcXp = state.challengeDoneToday ? (vac ? XP_REWARDS.vacationDailyChallenge : XP_REWARDS.dailyChallenge) + getRelicBonusXp('dailyChallenge') : 0;
+  const tcXp = state.turboDoneToday ? (vac ? XP_REWARDS.vacationMeditation : XP_REWARDS.turboChallenge) + getRelicBonusXp('turboChallenge') : 0;
   const earnedToday = grantBankedXp ? (choreXp + allBonusXp + dcXp + tcXp) : 0;
 
   state.levelUpMessage = null;
@@ -501,4 +506,33 @@ export function advanceDayCore(grantBankedXp, skipRender = false) {
     saveState();
     // Caller renders when skipRender is false
   }
+}
+
+
+export function getActiveBossBattle() {
+  if (!Array.isArray(state.bossBattles)) return null;
+  return state.bossBattles.find(b => b && (b.status === 'scheduled' || b.status === 'active')) || null;
+}
+
+export function getDaysBetweenDateKeys(fromKey, toKey) {
+  const fromDt = parseDateKey(fromKey);
+  const toDt = parseDateKey(toKey);
+  return Math.round((toDt - fromDt) / 86400000);
+}
+
+export function getRelicBonusXp(bonusType) {
+  if (!Array.isArray(state.bossRelics) || state.bossRelics.length === 0) return 0;
+  let bonus = 0;
+  for (const boss of BOSS_CATALOG) {
+    if (boss.relic && boss.relic.bonusType === bonusType && state.bossRelics.includes(boss.relic.id)) {
+      bonus += boss.relic.bonusXp;
+    }
+  }
+  return bonus;
+}
+
+export function addDaysToDateKey(dateKey, days) {
+  const dt = parseDateKey(dateKey);
+  dt.setDate(dt.getDate() + days);
+  return formatDateKey(dt);
 }

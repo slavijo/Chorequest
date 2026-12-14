@@ -46,6 +46,7 @@ import {
   selectedInventoryStickerId,
   clearSelectedInventorySticker,
 } from './ui/pages.js';
+import { closeBossVictoryModal } from './ui/boss.js';
 import {
   renderDebugMenu,
   openMorningRecapIfPending,
@@ -194,6 +195,7 @@ dom.windDownNextBtn.addEventListener('click', showWindDownUnwrapStep);
 dom.windDownUnwrapBtn.addEventListener('click', unwrapAllInWindDown);
 dom.windDownSkipSummaryBtn.addEventListener('click', closeWindDownAndAdvanceDay);
 dom.windDownCloseBtn.addEventListener('click', closeWindDownAndAdvanceDay);
+dom.bossVictoryCloseBtn.addEventListener('click', closeBossVictoryModal);
 
 dom.epicPullBtn.addEventListener('click', openEpicPullModal);
 dom.epicPullDoneBtn.addEventListener('click', closeEpicPullModal);
