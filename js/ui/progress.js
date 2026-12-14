@@ -182,22 +182,27 @@ export function renderStickerRecord() {
     name.title = sticker.name;
     name.textContent = sticker.name;
 
+    const metaRow = document.createElement('div');
+    metaRow.className = 'flex items-center justify-center gap-1 w-full max-w-full overflow-hidden';
+
     const badge = document.createElement('span');
-    badge.className = `text-[9px] font-bold px-1.5 py-0 rounded-full border leading-tight ${sticker.badgeClass}`;
+    badge.className = `text-[9px] font-bold px-1.5 py-0 rounded-full border leading-tight truncate ${sticker.badgeClass}`;
     badge.textContent = sticker.rarity;
 
-    const countEl = document.createElement('div');
-    countEl.className = 'text-[9px] font-bold text-[#7f5539] leading-none';
+    const countEl = document.createElement('span');
+    countEl.className = 'text-[9px] font-bold text-[#7f5539] leading-none shrink-0';
     countEl.textContent = isCollected
       ? `×${count}`
       : isLevelLocked
-      ? `Lv. ${sticker.unlockLevel}`
-      : '0';
+      ? `Lv.${sticker.unlockLevel}`
+      : '×0';
+
+    metaRow.appendChild(badge);
+    metaRow.appendChild(countEl);
 
     card.appendChild(emoji);
     card.appendChild(name);
-    card.appendChild(badge);
-    card.appendChild(countEl);
+    card.appendChild(metaRow);
     dom.stickerRecord.appendChild(card);
   });
 
