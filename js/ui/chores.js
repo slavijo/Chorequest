@@ -22,6 +22,7 @@ import {
   setTurboStatus,
 } from '../turbo.js';
 import { render, triggerAnimation } from './render.js';
+import { renderBossTelegraphBanner } from './boss.js';
 
 export function renderDailyChallenge() {
   dom.challengeTitle.textContent = getTodaysChallenge();
@@ -105,6 +106,7 @@ export function renderMenu() {
 }
 
 export function renderHeaderAndChores() {
+  renderBossTelegraphBanner();
   dom.dayLabel.textContent = `${formatReadableDate(state.currentDate)} (Day ${state.day})`;
   dom.levelTitleBadge.textContent = `⭐ Lv. ${state.level} · ${getTitleForLevel(state.level)}`;
   const vacToday = isVacationToday();

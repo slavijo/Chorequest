@@ -22,6 +22,7 @@ import {
   getChoresForDate,
   getTotalPlacedStickers,
   isVacationToday,
+  getRelicBonusXp,
   getWeekRangeForDate,
   awardSticker,
   checkCollector10Achievement,
@@ -398,11 +399,11 @@ export function openWindDownSplash() {
   const choreXp = todayChores
     .filter(c => c.done)
     .reduce((sum, c) => sum + (typeof c.xpValue === 'number' ? c.xpValue : XP_REWARDS.chore), 0);
-  const allBonusXp = allDone ? XP_REWARDS.allChoresBonus : 0;
+  const allBonusXp = allDone ? XP_REWARDS.allChoresBonus + getRelicBonusXp('allChoresBonus') : 0;
   const vac = isVacationToday();
-  const dcXp = state.challengeDoneToday ? (vac ? XP_REWARDS.vacationDailyChallenge : XP_REWARDS.dailyChallenge) : 0;
-  const tcXp = state.turboDoneToday ? (vac ? XP_REWARDS.vacationMeditation : XP_REWARDS.turboChallenge) : 0;
-  const wdXp = XP_REWARDS.windDownBonus;
+  const dcXp = state.challengeDoneToday ? (vac ? XP_REWARDS.vacationDailyChallenge : XP_REWARDS.dailyChallenge) + getRelicBonusXp('dailyChallenge') : 0;
+  const tcXp = state.turboDoneToday ? (vac ? XP_REWARDS.vacationMeditation : XP_REWARDS.turboChallenge) + getRelicBonusXp('turboChallenge') : 0;
+  const wdXp = XP_REWARDS.windDownBonus + getRelicBonusXp('windDownBonus');
   const totalGained = choreXp + allBonusXp + dcXp + tcXp + wdXp;
 
   state.windDownStreak += 1;

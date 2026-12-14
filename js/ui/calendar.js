@@ -18,6 +18,7 @@ import {
   formatReadableDate,
   addDaysToKey,
   getWeekRangeForDate,
+  getActiveBossBattle,
 } from '../state.js';
 import { render, triggerAnimation } from './render.js';
 
@@ -62,6 +63,8 @@ export function buildDayCell(dateKey, cellHeightClass, weekdayShort = '') {
   const stats = getChoreStatsForDate(dateKey);
   const isAllChoresDone = !isFuture && stats.total > 0 && stats.done === stats.total;
   const isStreakSaved = state.streakSavedDates.includes(dateKey) || (isChoreSubtab && state.vacationDates.includes(dateKey));
+  const activeBoss = getActiveBossBattle();
+  const isBossDay = Boolean(activeBoss && activeBoss.scheduledDate === dateKey);
 
   let tileStyle = 'border-[#cfb48c] bg-[#fffdf7] hover:border-[#8c5a32]';
   let numColor = 'text-[#7f5539]';
@@ -78,6 +81,9 @@ export function buildDayCell(dateKey, cellHeightClass, weekdayShort = '') {
     // 100% completed chore days use the green style
     tileStyle = 'border-[#588157] bg-[#e9f5e1] shadow-[0_2px_0_#6a994e] hover:border-[#3c5e2b]';
     numColor = 'text-[#3c6e31]';
+  } else if (isBossDay) {
+    tileStyle = 'border-[#c1492f] bg-[#ffe5dc] shadow-[0_2px_0_#c1492f] hover:border-[#8c2f1b]';
+    numColor = 'text-[#8c2f1b]';
   } else if (!isChoreSubtab && dayStickers.length > 0) {
     tileStyle = 'border-[#a38158] bg-[#fff5db] shadow-[0_2px_0_#c7a477] hover:border-[#6b4226]';
   }
@@ -95,6 +101,14 @@ export function buildDayCell(dateKey, cellHeightClass, weekdayShort = '') {
   num.textContent = dayNum;
   num.className = `text-xs font-extrabold leading-none ${numColor}`;
   topRow.appendChild(num);
+
+  if (isBossDay) {
+    const bossTag = document.createElement('span');
+    bossTag.textContent = '⚔️';
+    bossTag.title = 'Scheduled Boss Battle';
+    bossTag.className = 'text-[11px] leading-none';
+    topRow.appendChild(bossTag);
+  }
 
   if (weekdayShort) {
     const wd = document.createElement('span');

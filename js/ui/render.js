@@ -13,6 +13,7 @@ import { renderCalendar } from './calendar.js';
 import { renderProgressSubtabs, renderStickerRecord, renderLevelProgress } from './progress.js';
 import { renderPages, clearSelectedInventorySticker } from './pages.js';
 import { applyTheme, renderThemes, renderStats, renderDebugMenu } from './modals.js';
+import { renderBoss } from './boss.js';
 
 export let footerDrawerOpen = false;
 
@@ -96,6 +97,8 @@ export function renderActiveTabPanel() {
     renderPages();
   } else if (state.activeTab === 'themes') {
     renderThemes();
+  } else if (state.activeTab === 'boss') {
+    renderBoss();
   } else if (state.activeTab === 'stats') {
     renderStats();
   }
