@@ -6,6 +6,9 @@ import {
   getStickerById,
   getXpForNextLevel,
   getTitleForLevel,
+  MONTH_NAMES,
+  CALENDAR_MIN_DATE,
+  CALENDAR_MAX_DATE,
 } from '../catalogs.js';
 import { dom } from '../dom.js';
 import {
@@ -18,9 +21,13 @@ import {
   getDaysBetweenDateKeys,
   formatReadableDate,
   addDaysToDateKey,
+  parseDateKey,
+  formatDateKey,
 } from '../state.js';
 import { render, triggerAnimation, switchTab } from './render.js';
 
+let setupStep = 1;
+let setupCalendarMonth = null;
 let setupDraft = {
   bossId: BOSS_CATALOG[0].id,
   choreIds: BOSS_CATALOG[0].chores.slice(0, 4).map(c => c.id),
@@ -75,7 +82,6 @@ export function renderBossTelegraphBanner() {
   }
 
   const daysUntil = getDaysBetweenDateKeys(state.currentDate, battle.scheduledDate);
-  const currentHour = new Date().getHours();
 
   // Day of (or overdue active battle): persistent battle-day banner with action button
   if (daysUntil <= 0 || battle.status === 'active') {
@@ -121,8 +127,13 @@ export function renderBossTelegraphBanner() {
     return;
   }
 
-  // Evening before (after 5:00 PM): persistent banner until dismissed
-  if (daysUntil === 1 && currentHour >= 17 && state.bossEveDismissedForId !== battle.id) {
+  // Day before (full day): replaces countdown banner, persists until dismissed
+  if (daysUntil === 1) {
+    if (state.bossEveDismissedForId === battle.id) {
+      banner.classList.add('hidden');
+      banner.innerHTML = '';
+      return;
+    }
     banner.className =
       'rounded-2xl border-2 border-[#d98a1c] bg-[#fff1c9] p-3.5 flex items-center justify-between gap-3 shadow-[0_3px_0_#d98a1c]';
     banner.innerHTML = '';
@@ -162,8 +173,8 @@ export function renderBossTelegraphBanner() {
     return;
   }
 
-  // 1-7 days out: gentle notice on first open of the day
-  if (daysUntil >= 1 && daysUntil <= 7 && state.bossNoticeSeenDate !== state.currentDate) {
+  // 2-7 days out: gentle notice on first open of the day
+  if (daysUntil >= 2 && daysUntil <= 7 && state.bossNoticeSeenDate !== state.currentDate) {
     banner.className =
       'rounded-2xl border-2 border-[#8c5a32] bg-[#fff5e0] p-3 flex items-center justify-between gap-3';
     banner.innerHTML = '';
@@ -274,239 +285,398 @@ function renderScheduleSetupView(root) {
   if (!setupDraft.scheduledDate || setupDraft.scheduledDate < state.currentDate) {
     setupDraft.scheduledDate = getDefaultScheduleDate();
   }
+  if (!setupCalendarMonth) {
+    const dt = parseDateKey(setupDraft.scheduledDate);
+    setupCalendarMonth = { year: dt.getFullYear(), month: dt.getMonth() };
+  }
   const selectedBoss = getBossById(setupDraft.bossId) || BOSS_CATALOG[0];
 
   const card = document.createElement('section');
-  card.className = 'scrapbook-card rounded-3xl p-5 space-y-5';
+  card.className = 'scrapbook-card rounded-3xl p-5 space-y-4 panel-enter';
 
-  // Header
+  // Step Indicator Header
   const head = document.createElement('div');
+  head.className = 'flex items-center justify-between gap-2 flex-wrap';
+  const stepTitles = {
+    1: '⚔️ Step 1 of 3 · Choose Your Boss',
+    2: '🧹 Step 2 of 3 · Chores & Time Limit',
+    3: '📅 Step 3 of 3 · Pick Battle Day',
+  };
   head.innerHTML = `
-    <div class="flex items-center justify-between gap-2 flex-wrap">
-      <h2 class="text-lg font-bold text-[#4a2e16]">⚔️ Schedule a Boss Battle</h2>
-      <span class="text-xs font-extrabold text-[#7f5539] bg-[#f7ecd5] border border-[#c9a97c] px-2.5 py-0.5 rounded-full">
-        Defeated: ${state.bossesDefeatedCount || 0}
-      </span>
+    <div>
+      <h2 class="text-lg font-bold text-[#4a2e16]">${stepTitles[setupStep]}</h2>
+      <p class="text-xs font-semibold text-[#7f5539] mt-0.5">
+        ${
+          setupStep === 1
+            ? 'Select one of the 4 deep-clean bosses to challenge.'
+            : setupStep === 2
+            ? `${selectedBoss.areaEmoji} ${selectedBoss.name} · Pick 3–6 tasks and fight mode.`
+            : 'Choose a day on the calendar for your boss encounter.'
+        }
+      </p>
     </div>
-    <p class="text-xs font-semibold text-[#7f5539] mt-0.5">
-      Pick a deep-clean area, choose 3–6 tasks, set a fight mode, and mark your calendar.
-    </p>
+    <span class="text-xs font-extrabold text-[#7f5539] bg-[#f7ecd5] border border-[#c9a97c] px-2.5 py-0.5 rounded-full">
+      Defeated: ${state.bossesDefeatedCount || 0}
+    </span>
   `;
   card.appendChild(head);
 
-  // Step 1: Choose Boss
-  const step1 = document.createElement('div');
-  step1.className = 'space-y-2';
-  const s1Label = document.createElement('div');
-  s1Label.className = 'text-xs font-extrabold uppercase tracking-wider text-[#5c371c]';
-  s1Label.textContent = '1. Choose Your Boss';
-  step1.appendChild(s1Label);
+  if (setupStep === 1) {
+    // Page 1: Full-sized 4-boss selection
+    const bossGrid = document.createElement('div');
+    bossGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
 
-  const bossGrid = document.createElement('div');
-  bossGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
-  BOSS_CATALOG.forEach(b => {
-    const isSel = b.id === selectedBoss.id;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `text-left rounded-2xl border-2 p-3 transition cursor-pointer flex items-start gap-2.5 ${
-      isSel
-        ? 'border-[#d65a3c] bg-[#ffe8e0] shadow-[0_3px_0_#d65a3c]'
-        : 'border-[#c9a97c] bg-[#fffaf0] hover:bg-[#f7ecd5]'
+    BOSS_CATALOG.forEach(b => {
+      const isSel = b.id === selectedBoss.id;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `toon-btn text-left rounded-2xl border-2 p-4 transition cursor-pointer flex flex-col justify-between gap-3 ${
+        isSel
+          ? 'border-[#d65a3c] bg-[#ffe8e0] shadow-[0_4px_0_#d65a3c]'
+          : 'border-[#c9a97c] bg-[#fffaf0] hover:bg-[#f7ecd5]'
+      }`;
+
+      btn.innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="text-5xl leading-none shrink-0">${b.avatar}</div>
+          <div class="min-w-0">
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#8c2f1b] bg-[#ffe3d3] border border-[#e76f51] px-2 py-0.5 rounded-full">
+              ${b.areaEmoji} ${b.area}
+            </span>
+            <h3 class="text-base font-bold text-[#4a2e16] mt-1 leading-tight">${b.name}</h3>
+            <p class="text-xs font-semibold text-[#7f5539] mt-1 leading-snug">${b.tagline}</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-[#d9c19d] text-[11px] font-extrabold text-[#5c371c]">
+          <span>${b.relic.emoji} ${b.relic.name}</span>
+          <span class="text-[#c1492f]">Select →</span>
+        </div>
+      `;
+
+      btn.addEventListener('click', () => {
+        if (setupDraft.bossId !== b.id) {
+          setupDraft.bossId = b.id;
+          setupDraft.choreIds = b.chores.slice(0, 4).map(c => c.id);
+        }
+        setupStep = 2;
+        renderBoss();
+      });
+      bossGrid.appendChild(btn);
+    });
+
+    card.appendChild(bossGrid);
+  } else if (setupStep === 2) {
+    // Page 2: Choose 3-6 chores & fight mode (time limit)
+    const bossPill = document.createElement('div');
+    bossPill.className = 'rounded-2xl border-2 border-[#c9a97c] bg-[#fffaf0] p-3 flex items-center gap-3';
+    bossPill.innerHTML = `
+      <span class="text-3xl leading-none shrink-0">${selectedBoss.avatar}</span>
+      <div class="min-w-0">
+        <div class="text-xs font-extrabold text-[#8c2f1b]">${selectedBoss.areaEmoji} ${selectedBoss.area}</div>
+        <div class="text-sm font-bold text-[#4a2e16]">${selectedBoss.name}</div>
+      </div>
+    `;
+    card.appendChild(bossPill);
+
+    const step2 = document.createElement('div');
+    step2.className = 'space-y-2';
+    const s2Header = document.createElement('div');
+    s2Header.className = 'flex items-center justify-between gap-2';
+    const s2Label = document.createElement('div');
+    s2Label.className = 'text-xs font-extrabold uppercase tracking-wider text-[#5c371c]';
+    s2Label.textContent = `Pick 3–6 ${selectedBoss.area} Chores`;
+    const s2Count = document.createElement('span');
+    const selCount = setupDraft.choreIds.length;
+    s2Count.className = `text-xs font-extrabold px-2 py-0.5 rounded-full border ${
+      selCount >= 3
+        ? 'bg-[#dff2d8] text-[#2d4f27] border-[#6a994e]'
+        : 'bg-[#ffe5dc] text-[#8c2f1b] border-[#d65a3c]'
     }`;
-    const av = document.createElement('span');
-    av.className = 'text-3xl leading-none shrink-0';
-    av.textContent = b.avatar;
-    const body = document.createElement('div');
-    body.className = 'min-w-0';
-    const nm = document.createElement('div');
-    nm.className = 'text-sm font-extrabold text-[#4a2e16] leading-tight';
-    nm.textContent = b.name;
-    const area = document.createElement('div');
-    area.className = 'text-[11px] font-extrabold text-[#8c2f1b] mt-0.5';
-    area.textContent = `${b.areaEmoji} ${b.area}`;
-    const tg = document.createElement('div');
-    tg.className = 'text-[11px] font-semibold text-[#7f5539] mt-0.5 leading-snug';
-    tg.textContent = b.tagline;
-    body.appendChild(nm);
-    body.appendChild(area);
-    body.appendChild(tg);
-    btn.appendChild(av);
-    btn.appendChild(body);
+    s2Count.textContent = `${selCount} / 6 selected`;
+    s2Header.appendChild(s2Label);
+    s2Header.appendChild(s2Count);
+    step2.appendChild(s2Header);
 
-    btn.addEventListener('click', () => {
-      if (setupDraft.bossId !== b.id) {
-        setupDraft.bossId = b.id;
-        setupDraft.choreIds = b.chores.slice(0, 4).map(c => c.id);
+    const choreGrid = document.createElement('div');
+    choreGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+    selectedBoss.chores.forEach(ch => {
+      const checked = setupDraft.choreIds.includes(ch.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `text-left rounded-xl border-2 px-3 py-2.5 flex items-center gap-2.5 transition cursor-pointer ${
+        checked
+          ? 'border-[#588157] bg-[#e9f5e1] text-[#2d4f27]'
+          : 'border-[#c9a97c] bg-[#fffaf0] text-[#5c371c] hover:bg-[#f7ecd5]'
+      }`;
+      const box = document.createElement('span');
+      box.className = `w-5 h-5 rounded-md border-2 flex items-center justify-center text-xs font-black shrink-0 ${
+        checked ? 'bg-[#6a994e] border-[#3c5e2b] text-white' : 'bg-white border-[#b08968]'
+      }`;
+      box.textContent = checked ? '✓' : '';
+      const ic = document.createElement('span');
+      ic.className = 'text-lg leading-none shrink-0';
+      ic.textContent = ch.icon;
+      const title = document.createElement('span');
+      title.className = 'text-xs font-bold leading-snug';
+      title.textContent = ch.title;
+
+      btn.appendChild(box);
+      btn.appendChild(ic);
+      btn.appendChild(title);
+      btn.addEventListener('click', () => {
+        if (checked) {
+          if (setupDraft.choreIds.length <= 3) return;
+          setupDraft.choreIds = setupDraft.choreIds.filter(id => id !== ch.id);
+        } else {
+          if (setupDraft.choreIds.length >= 6) return;
+          setupDraft.choreIds = [...setupDraft.choreIds, ch.id];
+        }
+        renderBoss();
+      });
+      choreGrid.appendChild(btn);
+    });
+    step2.appendChild(choreGrid);
+    card.appendChild(step2);
+
+    const step3 = document.createElement('div');
+    step3.className = 'space-y-2';
+    const s3Label = document.createElement('div');
+    s3Label.className = 'text-xs font-extrabold uppercase tracking-wider text-[#5c371c]';
+    s3Label.textContent = 'Time Limit (Optional XP Boost)';
+    step3.appendChild(s3Label);
+
+    const modes = [
+      { id: 'free', title: '🆓 Free Fight', desc: 'No timer · 25 XP/tile' },
+      { id: 'timed_2h', title: '⏱️ 2 Hours', desc: '+50% XP bonus' },
+      { id: 'timed_3h', title: '⏳ 3 Hours', desc: '+25% XP bonus' },
+    ];
+    const modeRow = document.createElement('div');
+    modeRow.className = 'grid grid-cols-3 gap-2';
+    modes.forEach(m => {
+      const active = setupDraft.mode === m.id;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `rounded-xl border-2 p-2.5 text-center transition cursor-pointer ${
+        active
+          ? 'border-[#d98a1c] bg-[#fff1c9] shadow-[0_2px_0_#d98a1c]'
+          : 'border-[#c9a97c] bg-[#fffaf0] hover:bg-[#f7ecd5]'
+      }`;
+      btn.innerHTML = `
+        <div class="text-xs font-extrabold text-[#4a2e16]">${m.title}</div>
+        <div class="text-[10px] font-bold text-[#7f5539] mt-0.5">${m.desc}</div>
+      `;
+      btn.addEventListener('click', () => {
+        setupDraft.mode = m.id;
+        renderBoss();
+      });
+      modeRow.appendChild(btn);
+    });
+    step3.appendChild(modeRow);
+    card.appendChild(step3);
+
+    // Opposite Back / Next buttons
+    const navRow = document.createElement('div');
+    navRow.className = 'flex items-center justify-between gap-3 pt-2';
+
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className =
+      'toon-btn px-4 py-2.5 rounded-xl bg-[#fff4dc] hover:bg-[#ffe8b8] text-[#5c371c] text-xs sm:text-sm font-extrabold cursor-pointer';
+    backBtn.textContent = '← Back';
+    backBtn.addEventListener('click', () => {
+      setupStep = 1;
+      renderBoss();
+    });
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className =
+      'toon-btn px-5 py-2.5 rounded-xl bg-[#d65a3c] hover:bg-[#c1492f] text-white text-xs sm:text-sm font-extrabold cursor-pointer';
+    nextBtn.textContent = 'Next: Pick Day →';
+    nextBtn.addEventListener('click', () => {
+      if (setupDraft.choreIds.length < 3) return;
+      setupStep = 3;
+      renderBoss();
+    });
+
+    navRow.appendChild(backBtn);
+    navRow.appendChild(nextBtn);
+    card.appendChild(navRow);
+  } else {
+    // Page 3: Calendar-tab mirrored scheduling UI
+    const { year, month } = setupCalendarMonth;
+
+    // Month Nav Bar
+    const navBar = document.createElement('div');
+    navBar.className =
+      'flex items-center justify-between bg-[#f3e5c7] border-2 border-[#b08968] rounded-xl px-3 py-2';
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'text-xs font-extrabold text-[#5c371c] hover:text-[#2d1a0b] px-2 py-1 rounded-lg cursor-pointer';
+    prevBtn.textContent = '← Prev';
+    prevBtn.addEventListener('click', () => {
+      const prevDt = new Date(year, month - 1, 1);
+      if (formatDateKey(prevDt) >= CALENDAR_MIN_DATE.slice(0, 7) + '-01') {
+        setupCalendarMonth = { year: prevDt.getFullYear(), month: prevDt.getMonth() };
         renderBoss();
       }
     });
-    bossGrid.appendChild(btn);
-  });
-  step1.appendChild(bossGrid);
-  card.appendChild(step1);
 
-  // Step 2: Select 3-6 chores
-  const step2 = document.createElement('div');
-  step2.className = 'space-y-2';
-  const s2Header = document.createElement('div');
-  s2Header.className = 'flex items-center justify-between gap-2';
-  const s2Label = document.createElement('div');
-  s2Label.className = 'text-xs font-extrabold uppercase tracking-wider text-[#5c371c]';
-  s2Label.textContent = `2. Pick 3–6 ${selectedBoss.area} Chores`;
-  const s2Count = document.createElement('span');
-  const selCount = setupDraft.choreIds.length;
-  s2Count.className = `text-xs font-extrabold px-2 py-0.5 rounded-full border ${
-    selCount >= 3
-      ? 'bg-[#dff2d8] text-[#2d4f27] border-[#6a994e]'
-      : 'bg-[#ffe5dc] text-[#8c2f1b] border-[#d65a3c]'
-  }`;
-  s2Count.textContent = `${selCount} / 6 selected`;
-  s2Header.appendChild(s2Label);
-  s2Header.appendChild(s2Count);
-  step2.appendChild(s2Header);
+    const monthLabel = document.createElement('div');
+    monthLabel.className = 'text-sm font-extrabold text-[#4a2e16]';
+    monthLabel.textContent = `${MONTH_NAMES[month]} ${year}`;
 
-  const choreGrid = document.createElement('div');
-  choreGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
-  selectedBoss.chores.forEach(ch => {
-    const checked = setupDraft.choreIds.includes(ch.id);
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `text-left rounded-xl border-2 px-3 py-2.5 flex items-center gap-2.5 transition cursor-pointer ${
-      checked
-        ? 'border-[#588157] bg-[#e9f5e1] text-[#2d4f27]'
-        : 'border-[#c9a97c] bg-[#fffaf0] text-[#5c371c] hover:bg-[#f7ecd5]'
-    }`;
-    const box = document.createElement('span');
-    box.className = `w-5 h-5 rounded-md border-2 flex items-center justify-center text-xs font-black shrink-0 ${
-      checked ? 'bg-[#6a994e] border-[#3c5e2b] text-white' : 'bg-white border-[#b08968]'
-    }`;
-    box.textContent = checked ? '✓' : '';
-    const ic = document.createElement('span');
-    ic.className = 'text-lg leading-none shrink-0';
-    ic.textContent = ch.icon;
-    const title = document.createElement('span');
-    title.className = 'text-xs font-bold leading-snug';
-    title.textContent = ch.title;
-
-    btn.appendChild(box);
-    btn.appendChild(ic);
-    btn.appendChild(title);
-    btn.addEventListener('click', () => {
-      if (checked) {
-        if (setupDraft.choreIds.length <= 3) return;
-        setupDraft.choreIds = setupDraft.choreIds.filter(id => id !== ch.id);
-      } else {
-        if (setupDraft.choreIds.length >= 6) return;
-        setupDraft.choreIds = [...setupDraft.choreIds, ch.id];
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'text-xs font-extrabold text-[#5c371c] hover:text-[#2d1a0b] px-2 py-1 rounded-lg cursor-pointer';
+    nextBtn.textContent = 'Next →';
+    nextBtn.addEventListener('click', () => {
+      const nextDt = new Date(year, month + 1, 1);
+      if (formatDateKey(nextDt) <= CALENDAR_MAX_DATE) {
+        setupCalendarMonth = { year: nextDt.getFullYear(), month: nextDt.getMonth() };
+        renderBoss();
       }
-      renderBoss();
     });
-    choreGrid.appendChild(btn);
-  });
-  step2.appendChild(choreGrid);
-  card.appendChild(step2);
 
-  // Step 3: Fight Mode
-  const step3 = document.createElement('div');
-  step3.className = 'space-y-2';
-  const s3Label = document.createElement('div');
-  s3Label.className = 'text-xs font-extrabold uppercase tracking-wider text-[#5c371c]';
-  s3Label.textContent = '3. Fight Mode';
-  step3.appendChild(s3Label);
+    navBar.appendChild(prevBtn);
+    navBar.appendChild(monthLabel);
+    navBar.appendChild(nextBtn);
+    card.appendChild(navBar);
 
-  const modes = [
-    { id: 'free', title: '🆓 Free Fight', desc: 'No timer · 25 XP/tile' },
-    { id: 'timed_2h', title: '⏱️ 2 Hours', desc: '+50% XP bonus' },
-    { id: 'timed_3h', title: '⏳ 3 Hours', desc: '+25% XP bonus' },
-  ];
-  const modeRow = document.createElement('div');
-  modeRow.className = 'grid grid-cols-3 gap-2';
-  modes.forEach(m => {
-    const active = setupDraft.mode === m.id;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `rounded-xl border-2 p-2.5 text-center transition cursor-pointer ${
-      active
-        ? 'border-[#d98a1c] bg-[#fff1c9] shadow-[0_2px_0_#d98a1c]'
-        : 'border-[#c9a97c] bg-[#fffaf0] hover:bg-[#f7ecd5]'
-    }`;
-    btn.innerHTML = `
-      <div class="text-xs font-extrabold text-[#4a2e16]">${m.title}</div>
-      <div class="text-[10px] font-bold text-[#7f5539] mt-0.5">${m.desc}</div>
+    // Weekday headers
+    const wkRow = document.createElement('div');
+    wkRow.className = 'grid grid-cols-7 gap-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-[#7f5539]';
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(w => {
+      const cell = document.createElement('div');
+      cell.textContent = w;
+      wkRow.appendChild(cell);
+    });
+    card.appendChild(wkRow);
+
+    // Calendar days grid
+    const grid = document.createElement('div');
+    grid.className = 'grid grid-cols-7 gap-1.5';
+    const firstOffset = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < firstOffset; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'h-14 rounded-xl bg-[#f3e5c7]/50';
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dKey = formatDateKey(new Date(year, month, d));
+      const isPast = dKey < state.currentDate;
+      const isToday = dKey === state.currentDate;
+      const isSelected = dKey === setupDraft.scheduledDate;
+
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.disabled = isPast;
+      cell.className = `h-14 rounded-xl border-2 p-1.5 flex flex-col items-center justify-between transition ${
+        isPast
+          ? 'border-[#e2d4bc] bg-[#f5ebd6]/50 text-[#bfa786] opacity-60 cursor-not-allowed'
+          : isSelected
+          ? 'border-[#c1492f] bg-[#ffe5dc] text-[#8c2f1b] ring-2 ring-[#c1492f] shadow-[0_2px_0_#c1492f] cursor-pointer'
+          : isToday
+          ? 'border-[#d98a1c] bg-[#fff3b0] text-[#8c4a08] hover:border-[#b56b08] cursor-pointer'
+          : 'border-[#cfb48c] bg-[#fffdf7] text-[#5c371c] hover:border-[#8c5a32] cursor-pointer'
+      }`;
+
+      const num = document.createElement('span');
+      num.className = 'text-xs font-extrabold leading-none self-start';
+      num.textContent = String(d);
+      cell.appendChild(num);
+
+      const mark = document.createElement('span');
+      mark.className = 'text-sm leading-none';
+      mark.textContent = isSelected ? '⚔️' : isToday ? 'Today' : '';
+      if (isToday && !isSelected) {
+        mark.className = 'text-[9px] font-extrabold uppercase text-[#8c4a08]';
+      }
+      cell.appendChild(mark);
+
+      if (!isPast) {
+        cell.addEventListener('click', () => {
+          setupDraft.scheduledDate = dKey;
+          renderBoss();
+        });
+      }
+
+      grid.appendChild(cell);
+    }
+    card.appendChild(grid);
+
+    // Selected Date Summary Bar
+    const baseTotal = setupDraft.choreIds.length * BOSS_TILE_XP;
+    const mult = setupDraft.mode === 'timed_2h' ? 1.5 : setupDraft.mode === 'timed_3h' ? 1.25 : 1;
+    const estXp = Math.round(baseTotal * mult);
+
+    const summaryBar = document.createElement('div');
+    summaryBar.className =
+      'rounded-2xl border-2 border-[#c9a97c] bg-[#fffaf0] px-4 py-3 flex flex-wrap items-center justify-between gap-2';
+    summaryBar.innerHTML = `
+      <div>
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#7f5539]">Selected Battle Date</div>
+        <div class="text-sm font-extrabold text-[#4a2e16]">📅 ${formatReadableDate(setupDraft.scheduledDate)}</div>
+      </div>
+      <span class="text-xs font-extrabold text-[#3c6e31] bg-[#dff2d8] border border-[#6a994e] px-2.5 py-1 rounded-xl">
+        +${estXp} XP · +1 Epic+ · +2 Stickers
+      </span>
     `;
-    btn.addEventListener('click', () => {
-      setupDraft.mode = m.id;
+    card.appendChild(summaryBar);
+
+    // Opposite Back / Confirm buttons
+    const navRow = document.createElement('div');
+    navRow.className = 'flex items-center justify-between gap-3 pt-1';
+
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className =
+      'toon-btn px-4 py-2.5 rounded-xl bg-[#fff4dc] hover:bg-[#ffe8b8] text-[#5c371c] text-xs sm:text-sm font-extrabold cursor-pointer';
+    backBtn.textContent = '← Back';
+    backBtn.addEventListener('click', () => {
+      setupStep = 2;
       renderBoss();
     });
-    modeRow.appendChild(btn);
-  });
-  step3.appendChild(modeRow);
-  card.appendChild(step3);
 
-  // Step 4: Date + Schedule Button
-  const step4 = document.createElement('div');
-  step4.className = 'space-y-2';
-  const s4Label = document.createElement('label');
-  s4Label.className = 'block text-xs font-extrabold uppercase tracking-wider text-[#5c371c]';
-  s4Label.textContent = '4. Pick Battle Day';
-  step4.appendChild(s4Label);
+    const confirmBtn = document.createElement('button');
+    confirmBtn.type = 'button';
+    confirmBtn.className =
+      'toon-btn px-5 py-2.5 rounded-xl bg-[#d65a3c] hover:bg-[#c1492f] text-white text-xs sm:text-sm font-extrabold cursor-pointer';
+    confirmBtn.textContent = '⚔️ Confirm & Schedule';
+    confirmBtn.addEventListener('click', () => {
+      if (setupDraft.choreIds.length < 3 || setupDraft.choreIds.length > 6) return;
+      const chosenDate = setupDraft.scheduledDate || getDefaultScheduleDate();
+      const newBattle = {
+        id: `boss_${Date.now()}`,
+        bossId: selectedBoss.id,
+        scheduledDate: chosenDate,
+        mode: setupDraft.mode,
+        originalMode: setupDraft.mode,
+        choreIds: [...setupDraft.choreIds],
+        completedChoreIds: [],
+        status: 'scheduled',
+        startedAt: null,
+        endsAt: null,
+        timerExpired: false,
+        xpPerTile: BOSS_TILE_XP,
+      };
+      state.bossBattles.push(newBattle);
+      state.bossNoticeSeenDate = null;
+      state.bossEveDismissedForId = null;
+      setupStep = 1;
+      rescheduleOpen = false;
+      saveState();
+      render();
+    });
 
-  const dateRow = document.createElement('div');
-  dateRow.className = 'flex flex-wrap items-center gap-2.5';
-  const dateInput = document.createElement('input');
-  dateInput.type = 'date';
-  dateInput.min = state.currentDate;
-  dateInput.max = '2029-12-31';
-  dateInput.value = setupDraft.scheduledDate;
-  dateInput.className =
-    'rounded-xl border-2 border-[#8c5a32] bg-[#fffaf0] px-3 py-2 text-xs font-extrabold text-[#4a2e16]';
-  dateInput.addEventListener('change', () => {
-    if (dateInput.value) setupDraft.scheduledDate = dateInput.value;
-  });
-
-  const baseTotal = setupDraft.choreIds.length * BOSS_TILE_XP;
-  const mult = setupDraft.mode === 'timed_2h' ? 1.5 : setupDraft.mode === 'timed_3h' ? 1.25 : 1;
-  const estXp = Math.round(baseTotal * mult);
-
-  const estBadge = document.createElement('span');
-  estBadge.className = 'text-xs font-extrabold text-[#3c6e31] bg-[#dff2d8] border border-[#6a994e] px-2.5 py-1.5 rounded-xl';
-  estBadge.textContent = `Reward: +${estXp} XP · +1 Epic+ · +2 Stickers`;
-
-  dateRow.appendChild(dateInput);
-  dateRow.appendChild(estBadge);
-  step4.appendChild(dateRow);
-  card.appendChild(step4);
-
-  const schedBtn = document.createElement('button');
-  schedBtn.type = 'button';
-  schedBtn.className =
-    'toon-btn w-full bg-[#d65a3c] hover:bg-[#c1492f] text-white font-extrabold text-sm py-3 px-4 rounded-xl cursor-pointer';
-  schedBtn.textContent = '⚔️ Schedule Boss Battle';
-  schedBtn.addEventListener('click', () => {
-    if (setupDraft.choreIds.length < 3 || setupDraft.choreIds.length > 6) return;
-    const chosenDate = dateInput.value || setupDraft.scheduledDate || getDefaultScheduleDate();
-    const newBattle = {
-      id: `boss_${Date.now()}`,
-      bossId: selectedBoss.id,
-      scheduledDate: chosenDate,
-      mode: setupDraft.mode,
-      originalMode: setupDraft.mode,
-      choreIds: [...setupDraft.choreIds],
-      completedChoreIds: [],
-      status: 'scheduled',
-      startedAt: null,
-      endsAt: null,
-      timerExpired: false,
-      xpPerTile: BOSS_TILE_XP,
-    };
-    state.bossBattles.push(newBattle);
-    state.bossNoticeSeenDate = null;
-    state.bossEveDismissedForId = null;
-    rescheduleOpen = false;
-    saveState();
-    render();
-  });
-  card.appendChild(schedBtn);
+    navRow.appendChild(backBtn);
+    navRow.appendChild(confirmBtn);
+    card.appendChild(navRow);
+  }
 
   root.appendChild(card);
   root.appendChild(renderRelicsShelf());
