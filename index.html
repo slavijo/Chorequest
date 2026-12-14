@@ -11,6 +11,31 @@
   <link rel="stylesheet" href="./css/themes.css" />
 </head>
 <body class="min-h-screen pt-7 pb-24 px-4">
+  <!-- Startup Splash Screen -->
+  <div
+    id="startup-splash"
+    class="fixed inset-0 z-[60] flex items-center justify-center p-4 cursor-pointer select-none"
+    role="status"
+    aria-label="Loading Chore Quest"
+  >
+    <div class="scrapbook-card rounded-3xl w-full max-w-xs p-6 text-center space-y-3 relative">
+      <div class="washi-tape left-5 -rotate-3"></div>
+      <div class="washi-tape right-5 rotate-3" style="background: rgba(244, 185, 98, 0.82);"></div>
+      <div class="splash-emblem text-5xl leading-none pt-1" aria-hidden="true">📖</div>
+      <div class="space-y-1">
+        <h2 class="text-3xl font-bold text-[#4a2e16] tracking-tight leading-none font-toon">Chore Quest</h2>
+        <p id="startup-splash-subtitle" class="text-xs font-extrabold text-[#7f5539]">Scrapbook Edition</p>
+      </div>
+      <div class="w-full h-3.5 bg-[#efe0c4] border-2 border-[#6b4226] rounded-full overflow-hidden p-0.5">
+        <div
+          id="startup-splash-bar"
+          class="h-full rounded-full transition-all duration-700 ease-out"
+          style="width: 12%; background-color: var(--tab-active-bg);"
+        ></div>
+      </div>
+      <p class="text-[10px] font-bold text-[#9c7858]">Tap anywhere to skip</p>
+    </div>
+  </div>
   <main class="max-w-2xl mx-auto space-y-5">
     <!-- Spiral Notebook Rings -->
     <div class="spiral-rings" aria-hidden="true">
