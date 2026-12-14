@@ -449,6 +449,59 @@ export function openWindDownSplash() {
   });
 }
 
+let windDownPendingCards = [];
+
+function peelPendingStickerCard(item, card, shouldPersist = true) {
+  if (!card || card.dataset.peeled === 'true') return;
+  card.dataset.peeled = 'true';
+
+  const idx = state.pendingStickers.indexOf(item);
+  if (idx !== -1) {
+    state.pendingStickers.splice(idx, 1);
+  }
+
+  const targetDay = item.day || state.currentDate;
+  state.stickerCounts[item.stickerId] = (state.stickerCounts[item.stickerId] || 0) + 1;
+  state.stickerInventory[item.stickerId] = (state.stickerInventory[item.stickerId] || 0) + 1;
+  checkCollector10Achievement();
+  if (!state.calendarStickers[targetDay]) {
+    state.calendarStickers[targetDay] = [];
+  }
+  state.calendarStickers[targetDay].push(item.stickerId);
+
+  const sticker = getStickerById(item.stickerId);
+  if (sticker) {
+    card.className = `rounded-2xl border-2 p-3 flex flex-col items-center justify-center text-center min-h-[96px] animate-sticker-stamp ${sticker.cardClass}`;
+    card.disabled = true;
+    card.innerHTML = '';
+
+    const em = document.createElement('div');
+    em.className = 'text-3xl mb-1';
+    em.textContent = sticker.emoji;
+    const nm = document.createElement('div');
+    nm.className = 'text-xs font-extrabold text-[#4a2e16] leading-tight';
+    nm.textContent = sticker.name;
+    const rb = document.createElement('span');
+    rb.className = `mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${sticker.badgeClass}`;
+    rb.textContent = sticker.rarity;
+
+    card.appendChild(em);
+    card.appendChild(nm);
+    card.appendChild(rb);
+  }
+
+  if (shouldPersist) {
+    saveState();
+    render();
+    if (state.pendingStickers.length === 0) {
+      dom.windDownUnwrapBtn.classList.add('hidden');
+      dom.windDownCloseBtn.classList.remove('hidden');
+    } else {
+      dom.windDownUnwrapBtn.textContent = `✨ Unwrap and stick all! (${state.pendingStickers.length})`;
+    }
+  }
+}
+
 export function showWindDownUnwrapStep() {
   const pending = state.pendingStickers;
   if (pending.length === 0) {
@@ -460,61 +513,51 @@ export function showWindDownUnwrapStep() {
   dom.windDownStepUnwrap.classList.remove('hidden');
   dom.windDownUnwrapBtn.classList.remove('hidden');
   dom.windDownUnwrapBtn.disabled = false;
+  dom.windDownUnwrapBtn.textContent = '✨ Unwrap and stick all!';
   dom.windDownCloseBtn.classList.add('hidden');
 
   dom.windDownStickerGrid.innerHTML = '';
-  pending.forEach(() => {
-    const card = document.createElement('div');
+  windDownPendingCards = [];
+
+  pending.forEach(item => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.dataset.peeled = 'false';
     card.className =
-      'rounded-2xl border-2 border-dashed border-[#8c5a32] bg-[#fff5e0] p-3 flex flex-col items-center justify-center text-center min-h-[96px]';
+      'rounded-2xl border-2 border-dashed border-[#8c5a32] bg-[#fff5e0] hover:bg-[#ffebc2] active:scale-95 transition p-3 flex flex-col items-center justify-center text-center min-h-[96px] cursor-pointer';
     const gift = document.createElement('div');
     gift.className = 'text-3xl mb-1';
     gift.textContent = '🎁';
     const label = document.createElement('div');
     label.className = 'text-xs font-extrabold text-[#7f5539]';
     label.textContent = 'Mystery Sticker';
+    const hint = document.createElement('div');
+    hint.className = 'text-[10px] font-bold text-[#9c7858] mt-0.5';
+    hint.textContent = 'Tap to peel';
     card.appendChild(gift);
     card.appendChild(label);
+    card.appendChild(hint);
+
+    card.addEventListener('click', () => {
+      peelPendingStickerCard(item, card, true);
+    });
+
+    windDownPendingCards.push({ item, card });
     dom.windDownStickerGrid.appendChild(card);
   });
 }
 
 export function unwrapAllInWindDown() {
   if (state.pendingStickers.length === 0) return;
-  const queue = [...state.pendingStickers];
-  state.pendingStickers = [];
   dom.windDownUnwrapBtn.disabled = true;
 
-  dom.windDownStickerGrid.innerHTML = '';
-  queue.forEach(item => {
-    const targetDay = item.day || state.currentDate;
-    state.stickerCounts[item.stickerId] = (state.stickerCounts[item.stickerId] || 0) + 1;
-    state.stickerInventory[item.stickerId] = (state.stickerInventory[item.stickerId] || 0) + 1;
-    checkCollector10Achievement();
-    if (!state.calendarStickers[targetDay]) {
-      state.calendarStickers[targetDay] = [];
+  windDownPendingCards.forEach(({ item, card }) => {
+    if (card.dataset.peeled !== 'true') {
+      peelPendingStickerCard(item, card, false);
     }
-    state.calendarStickers[targetDay].push(item.stickerId);
-
-    const sticker = getStickerById(item.stickerId);
-    if (!sticker) return;
-    const card = document.createElement('div');
-    card.className = `rounded-2xl border-2 p-3 flex flex-col items-center justify-center text-center min-h-[96px] animate-sticker-stamp ${sticker.cardClass}`;
-    const em = document.createElement('div');
-    em.className = 'text-3xl mb-1';
-    em.textContent = sticker.emoji;
-    const nm = document.createElement('div');
-    nm.className = 'text-xs font-extrabold text-[#4a2e16] leading-tight';
-    nm.textContent = sticker.name;
-    const rb = document.createElement('span');
-    rb.className = `mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${sticker.badgeClass}`;
-    rb.textContent = sticker.rarity;
-    card.appendChild(em);
-    card.appendChild(nm);
-    card.appendChild(rb);
-    dom.windDownStickerGrid.appendChild(card);
   });
 
+  state.pendingStickers = [];
   saveState();
   render();
   dom.windDownUnwrapBtn.classList.add('hidden');

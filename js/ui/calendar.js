@@ -164,10 +164,38 @@ export function buildDayCell(dateKey, cellHeightClass, weekdayShort = '') {
     }
   } else {
     if (dayStickers.length > 0) {
-      stackWrap.className = 'flex items-center justify-center -space-x-1.5 flex-wrap max-w-full';
-      const maxVisible = state.calendarView === 'weekly' ? 10 : TILE_VISIBLE_STICKERS;
+      const isWeekly = state.calendarView === 'weekly';
+      stackWrap.className = isWeekly
+        ? 'flex flex-wrap items-center justify-center content-center w-full max-w-full py-0.5'
+        : 'flex flex-wrap items-center justify-center content-center w-full max-w-full';
+      const maxVisible = isWeekly ? 10 : TILE_VISIBLE_STICKERS;
       const visible = dayStickers.slice(0, maxVisible);
       const extraCount = dayStickers.length - visible.length;
+
+      let sizeClass;
+      if (isWeekly) {
+        sizeClass =
+          visible.length === 1
+            ? 'text-5xl'
+            : visible.length <= 3
+            ? 'text-4xl'
+            : visible.length <= 6
+            ? 'text-3xl'
+            : 'text-2xl';
+      } else {
+        sizeClass =
+          visible.length === 1
+            ? 'text-3xl'
+            : visible.length === 2
+            ? 'text-2xl'
+            : 'text-xl';
+      }
+
+      const daySeed = parseInt(dateKey.slice(-2), 10) || 1;
+      const rotations = [-8, 6, -5, 8, -6, 5];
+      const yOffsets = isWeekly ? [-4, 4, -2, 3, -3, 2] : [-2, 2, -1, 2, -2, 1];
+      const overlapClass = isWeekly ? '-mx-1.5 -my-1' : '-mx-1 -my-1';
+
       visible.forEach((sId, idx) => {
         const sticker = getStickerById(sId);
         if (!sticker) return;
@@ -175,16 +203,24 @@ export function buildDayCell(dateKey, cellHeightClass, weekdayShort = '') {
         icon.textContent = sticker.emoji;
         icon.title = `${sticker.name} (${sticker.rarity})`;
         const isNewStamp = lastAnimatedKey === `${dateKey}-${idx}`;
-        icon.className = `${
-          dayStickers.length === 1 ? 'text-xl' : dayStickers.length === 2 ? 'text-base' : 'text-sm'
-        } leading-none inline-block drop-shadow-sm ${isNewStamp ? 'animate-sticker-stamp' : ''}`;
+        const patIdx = (idx + daySeed) % rotations.length;
+        icon.className = `${sizeClass} ${overlapClass} leading-none inline-block relative select-none ${
+          isNewStamp ? 'animate-sticker-stamp' : ''
+        }`;
+        icon.style.zIndex = String((idx % 3) + 1);
+        icon.style.filter = 'drop-shadow(0 1.5px 1px rgba(74, 46, 22, 0.25))';
+        if (visible.length > 1) {
+          icon.style.transform = `translateY(${yOffsets[patIdx]}px) rotate(${rotations[patIdx]}deg)`;
+        } else {
+          icon.style.transform = `rotate(${rotations[daySeed % rotations.length] / 2}deg)`;
+        }
         stackWrap.appendChild(icon);
       });
       if (extraCount > 0) {
         const more = document.createElement('span');
         more.textContent = `+${extraCount}`;
         more.className =
-          'ml-1.5 text-[10px] font-extrabold text-[#4a2e16] bg-[#ffd166] border border-[#4a2e16] rounded-full px-1 leading-tight';
+          'relative z-10 ml-1 text-[10px] font-extrabold text-[#4a2e16] bg-[#ffd166] border border-[#4a2e16] rounded-full px-1 leading-tight shadow-sm';
         stackWrap.appendChild(more);
       }
     } else if (isPast) {
