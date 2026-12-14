@@ -330,6 +330,7 @@ document.addEventListener('visibilitychange', () => {
 
 
 function initStartupSplash() {
+  window.__cqSplashHandled = true;
   const splash = dom.startupSplash;
   if (!splash) {
     openMorningRecapIfPending();
@@ -355,6 +356,8 @@ function initStartupSplash() {
     splash.classList.add('is-leaving');
     setTimeout(() => {
       splash.classList.add('hidden');
+      splash.classList.remove('flex');
+      splash.style.display = 'none';
       openMorningRecapIfPending();
     }, 280);
   };
@@ -364,7 +367,12 @@ function initStartupSplash() {
 }
 
 // Sync date after all state variables are initialized, restore any running timer, then render
-syncToRealDate();
-restoreTurboTimerIfRunning();
-render();
-initStartupSplash();
+try {
+  syncToRealDate();
+  restoreTurboTimerIfRunning();
+  render();
+} catch (err) {
+  console.error('Startup render error:', err);
+} finally {
+  initStartupSplash();
+}
