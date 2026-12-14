@@ -161,6 +161,9 @@
 
     <!-- Tab 1: Chore Tiles & Daily Challenge -->
     <div id="tab-panel-chores" class="space-y-4">
+      <!-- Boss Battle Telegraph / Day-Of Banner -->
+      <section id="boss-telegraph-banner" class="hidden rounded-2xl border-2 p-3.5 relative"></section>
+
       <!-- Daily Challenge Pinned Note -->
       <section class="sticky-note-yellow rounded-2xl p-4 relative">
         <div class="washi-tape left-1/2 -translate-x-1/2 -rotate-1" style="background: rgba(244, 185, 98, 0.9); width: 64px; height: 18px; top: -10px;"></div>
@@ -552,18 +555,9 @@
       </section>
     </div>
 
-    <!-- Tab 6: Boss Battles (More to Come) -->
-    <div id="tab-panel-boss" class="hidden">
-      <section class="scrapbook-card rounded-3xl p-6 text-center space-y-2.5">
-        <div class="text-4xl leading-none">⚔️</div>
-        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#8c2f1b] bg-[#ffd6cc] border border-[#8c2f1b] px-2.5 py-0.5 rounded-full">
-          Coming Soon
-        </span>
-        <h2 class="text-xl font-bold text-[#4a2e16]">Boss Battles</h2>
-        <p class="text-sm font-semibold text-[#7f5539] max-w-md mx-auto">
-          More to come! Soon your daily chore effort and streaks will deal damage to seasonal dust-bunny bosses for exclusive loot.
-        </p>
-      </section>
+    <!-- Tab 6: Boss Battles -->
+    <div id="tab-panel-boss" class="hidden space-y-4">
+      <div id="boss-panel-root" class="space-y-4"></div>
     </div>
 
     <!-- Tab 7: Settings -->
@@ -1138,6 +1132,51 @@
         class="toon-btn w-full bg-[#6a994e] hover:bg-[#588157] text-white font-extrabold text-sm py-2.5 px-4 rounded-xl cursor-pointer"
       >
         Done
+      </button>
+    </div>
+  </div>
+
+  <!-- Boss Victory Splash Modal -->
+  <div
+    id="boss-victory-modal"
+    class="hidden fixed inset-0 z-50 bg-[#2d1a0b]/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="boss-victory-title"
+  >
+    <div class="scrapbook-card rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 relative max-h-[90vh] overflow-y-auto">
+      <div class="washi-tape left-6 -rotate-2" style="background: rgba(255, 209, 102, 0.85);"></div>
+      <div class="washi-tape right-6 rotate-2" style="background: rgba(231, 111, 81, 0.85);"></div>
+
+      <div class="text-center space-y-1 pt-1">
+        <div id="boss-victory-icon" class="text-4xl leading-none">🏆</div>
+        <h3 id="boss-victory-title" class="text-2xl font-bold text-[#4a2e16]">Boss Defeated!</h3>
+        <p id="boss-victory-subtitle" class="text-xs font-bold text-[#7f5539]"></p>
+      </div>
+
+      <div id="boss-victory-breakdown" class="rounded-2xl border-2 border-[#c9a97c] bg-[#fffaf0] p-3.5 space-y-2 text-xs font-bold text-[#5c371c]"></div>
+
+      <div class="rounded-2xl border-2 border-[#c9a97c] bg-[#f7ecd5] p-3.5 space-y-1.5">
+        <div class="flex items-center justify-between text-xs font-extrabold text-[#5c371c]">
+          <span id="boss-victory-level-label">Lv. 5</span>
+          <span id="boss-victory-xp-text">0 / 280 XP</span>
+        </div>
+        <div class="w-full h-3.5 bg-[#efe0c4] border-2 border-[#6b4226] rounded-full overflow-hidden p-0.5">
+          <div id="boss-victory-xp-bar" class="h-full rounded-full transition-all duration-700 ease-out" style="width: 0%; background-color: var(--tab-active-bg);"></div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-[#7f5539] text-center">Battle Loot Earned</div>
+        <div id="boss-victory-loot" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <button
+        id="boss-victory-close-btn"
+        type="button"
+        class="toon-btn w-full bg-[#6a994e] hover:bg-[#588157] text-white font-extrabold text-sm py-2.5 px-4 rounded-xl cursor-pointer"
+      >
+        Collect Loot &amp; Continue
       </button>
     </div>
   </div>
