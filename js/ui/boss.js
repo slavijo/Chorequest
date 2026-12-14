@@ -4,6 +4,7 @@ import {
   BOSS_CATALOG,
   getBossById,
   getStickerById,
+  createStickerVisual,
   getXpForNextLevel,
   getTitleForLevel,
   MONTH_NAMES,
@@ -136,6 +137,7 @@ function awardBossTileLoot(battle, boss, hitIndex) {
     revealAndStickBossSticker(bossSticker);
     const entry = {
       type: 'boss_sticker',
+      stickerId: bossSticker ? bossSticker.id : null,
       icon: bossSticker ? bossSticker.emoji : '🏅',
       title: bossSticker ? bossSticker.name : 'Boss Sticker',
       sub: 'Boss Sticker (Revealed & stuck!)',
@@ -161,6 +163,7 @@ function awardBossTileLoot(battle, boss, hitIndex) {
     revealAndStickBossSticker(bonusSticker);
     const entry = {
       type: 'mystery_sticker',
+      stickerId: bonusSticker ? bonusSticker.id : null,
       icon: bonusSticker ? bonusSticker.emoji : '🎁',
       title: bonusSticker ? bonusSticker.name : 'Mystery Sticker',
       sub: `${boss.relic ? boss.relic.name + ' owned · ' : ''}Bonus Sticker stuck!`,
@@ -186,6 +189,7 @@ function awardBossTileLoot(battle, boss, hitIndex) {
   revealAndStickBossSticker(mysterySticker);
   const entry = {
     type: 'mystery_sticker',
+    stickerId: mysterySticker ? mysterySticker.id : null,
     icon: mysterySticker ? mysterySticker.emoji : '🎁',
     title: mysterySticker ? mysterySticker.name : 'Mystery Sticker',
     sub: `Bonus ${mysterySticker ? mysterySticker.rarity : ''} Sticker stuck!`.trim(),
@@ -1086,12 +1090,24 @@ function openBossVictoryModal(data) {
   dom.bossVictoryLoot.innerHTML = '';
   lootRecap.forEach(item => {
     const box = document.createElement('div');
-    box.className = 'rounded-2xl border-2 border-[#c9a97c] bg-[#fffaf0] p-2.5 text-center space-y-0.5';
-    box.innerHTML = `
-      <div class="text-2xl leading-none">${item.icon}</div>
-      <div class="text-xs font-extrabold text-[#4a2e16] leading-tight">${item.title}</div>
-      <div class="text-[10px] font-bold text-[#7f5539] leading-tight">${item.sub}</div>
-    `;
+    box.className = 'rounded-2xl border-2 border-[#c9a97c] bg-[#fffaf0] p-2.5 text-center space-y-0.5 flex flex-col items-center';
+    const st = item.stickerId ? getStickerById(item.stickerId) : null;
+    if (st) {
+      box.appendChild(createStickerVisual(st, 'w-9 h-9', 'text-2xl'));
+    } else {
+      const ic = document.createElement('div');
+      ic.className = 'text-2xl leading-none';
+      ic.textContent = item.icon;
+      box.appendChild(ic);
+    }
+    const t = document.createElement('div');
+    t.className = 'text-xs font-extrabold text-[#4a2e16] leading-tight';
+    t.textContent = item.title;
+    const s = document.createElement('div');
+    s.className = 'text-[10px] font-bold text-[#7f5539] leading-tight';
+    s.textContent = item.sub;
+    box.appendChild(t);
+    box.appendChild(s);
     dom.bossVictoryLoot.appendChild(box);
   });
 

@@ -7,6 +7,7 @@ import {
   EPIC_PULL_LEVELS,
   XP_REWARDS,
   getStickerById,
+  createStickerVisual,
   getXpForNextLevel,
   getCumulativeXpForLevel,
   getTitleForLevel,
@@ -476,9 +477,7 @@ function peelPendingStickerCard(item, card, shouldPersist = true) {
     card.disabled = true;
     card.innerHTML = '';
 
-    const em = document.createElement('div');
-    em.className = 'text-3xl mb-1';
-    em.textContent = sticker.emoji;
+    const em = createStickerVisual(sticker, 'w-12 h-12', 'text-3xl', 'mb-1');
     const nm = document.createElement('div');
     nm.className = 'text-xs font-extrabold text-[#4a2e16] leading-tight';
     nm.textContent = sticker.name;

@@ -1,4 +1,4 @@
-import { STICKERS, RANDOM_STICKERS, THEMES, PAGES_CONFIG, STREAK_SAVER_LEVELS, EPIC_PULL_LEVELS, getStickerById, getCumulativeXpForLevel, getTitleForLevel } from '../catalogs.js';
+import { STICKERS, RANDOM_STICKERS, THEMES, PAGES_CONFIG, STREAK_SAVER_LEVELS, EPIC_PULL_LEVELS, getStickerById, createStickerVisual, getCumulativeXpForLevel, getTitleForLevel } from '../catalogs.js';
 import { dom } from '../dom.js';
 import {
   state,
@@ -54,9 +54,7 @@ export function openEpicPullModal() {
       card.className = `rounded-2xl border-2 p-3 flex flex-col items-center justify-center text-center min-h-[104px] animate-sticker-stamp ${picked.cardClass}`;
       card.innerHTML = '';
 
-      const em = document.createElement('div');
-      em.className = 'text-3xl mb-1';
-      em.textContent = picked.emoji;
+      const em = createStickerVisual(picked, 'w-12 h-12', 'text-3xl', 'mb-1');
       const nm = document.createElement('div');
       nm.className = 'text-xs font-extrabold text-[#4a2e16] leading-tight';
       nm.textContent = picked.name;
@@ -401,9 +399,7 @@ export function openMysteryPullModal() {
         card.className = `rounded-2xl border-2 p-3 flex flex-col items-center justify-center text-center min-h-[104px] animate-sticker-stamp ${sticker.cardClass}`;
         card.innerHTML = '';
 
-        const em = document.createElement('div');
-        em.className = 'text-3xl mb-1';
-        em.textContent = sticker.emoji;
+        const em = createStickerVisual(sticker, 'w-12 h-12', 'text-3xl', 'mb-1');
         const nm = document.createElement('div');
         nm.className = 'text-xs font-extrabold text-[#4a2e16] leading-tight';
         nm.textContent = sticker.name;

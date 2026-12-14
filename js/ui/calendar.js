@@ -5,6 +5,7 @@ import {
   SHORT_MONTHS,
   WEEKDAY_NAMES,
   getStickerById,
+  createStickerVisual,
 } from '../catalogs.js';
 import { dom } from '../dom.js';
 import {
@@ -186,9 +187,18 @@ export function buildDayCell(dateKey, cellHeightClass, weekdayShort = '') {
       const visible = dayStickers.slice(0, maxVisible);
       const extraCount = dayStickers.length - visible.length;
 
-      let sizeClass;
+      let imgSizeClass;
+      let emojiSizeClass;
       if (isWeekly) {
-        sizeClass =
+        imgSizeClass =
+          visible.length === 1
+            ? 'w-14 h-14'
+            : visible.length <= 3
+            ? 'w-11 h-11'
+            : visible.length <= 6
+            ? 'w-9 h-9'
+            : 'w-7 h-7';
+        emojiSizeClass =
           visible.length === 1
             ? 'text-5xl'
             : visible.length <= 3
@@ -197,7 +207,13 @@ export function buildDayCell(dateKey, cellHeightClass, weekdayShort = '') {
             ? 'text-3xl'
             : 'text-2xl';
       } else {
-        sizeClass =
+        imgSizeClass =
+          visible.length === 1
+            ? 'w-9 h-9'
+            : visible.length === 2
+            ? 'w-7 h-7'
+            : 'w-6 h-6';
+        emojiSizeClass =
           visible.length === 1
             ? 'text-3xl'
             : visible.length === 2
@@ -213,14 +229,15 @@ export function buildDayCell(dateKey, cellHeightClass, weekdayShort = '') {
       visible.forEach((sId, idx) => {
         const sticker = getStickerById(sId);
         if (!sticker) return;
-        const icon = document.createElement('span');
-        icon.textContent = sticker.emoji;
-        icon.title = `${sticker.name} (${sticker.rarity})`;
         const isNewStamp = lastAnimatedKey === `${dateKey}-${idx}`;
         const patIdx = (idx + daySeed) % rotations.length;
-        icon.className = `${sizeClass} ${overlapClass} leading-none inline-block relative select-none ${
-          isNewStamp ? 'animate-sticker-stamp' : ''
-        }`;
+        const icon = createStickerVisual(
+          sticker,
+          imgSizeClass,
+          emojiSizeClass,
+          `${overlapClass} relative ${isNewStamp ? 'animate-sticker-stamp' : ''}`
+        );
+        icon.title = `${sticker.name} (${sticker.rarity})`;
         icon.style.zIndex = String((idx % 3) + 1);
         icon.style.filter = 'drop-shadow(0 1.5px 1px rgba(74, 46, 22, 0.25))';
         if (visible.length > 1) {
@@ -486,9 +503,7 @@ export function renderCalendar() {
             isNewStamp ? 'animate-sticker-stamp' : ''
           }`;
 
-          const em = document.createElement('div');
-          em.className = 'text-3xl leading-none';
-          em.textContent = sticker.emoji;
+          const em = createStickerVisual(sticker, 'w-12 h-12', 'text-3xl');
 
           const nm = document.createElement('div');
           nm.className = 'text-xs font-extrabold text-[#4a2e16]';

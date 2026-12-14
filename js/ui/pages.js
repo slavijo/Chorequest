@@ -1,4 +1,4 @@
-import { PAGES_CONFIG, STICKERS, getStickerById } from '../catalogs.js';
+import { PAGES_CONFIG, STICKERS, getStickerById, createStickerVisual } from '../catalogs.js';
 import { dom } from '../dom.js';
 import { state, saveState } from '../state.js';
 
@@ -64,10 +64,13 @@ export function renderPages() {
       node.style.top = `${item.y}%`;
       node.draggable = true;
 
-      const em = document.createElement('span');
-      em.textContent = sticker.emoji;
+      const em = createStickerVisual(
+        sticker,
+        'w-12 h-12',
+        'text-4xl',
+        'drop-shadow-sm block transition-transform group-hover:scale-110'
+      );
       em.title = `${sticker.name} (drag to move, tap × to return to inventory)`;
-      em.className = 'text-4xl leading-none drop-shadow-sm block transition-transform group-hover:scale-110';
 
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
@@ -150,9 +153,7 @@ export function renderPages() {
         'h-[44px] w-[44px] rounded-lg border-2 border-dashed border-[#d8be92] bg-[#f3e5c7]/50 flex items-center justify-center opacity-35 grayscale select-none';
     }
 
-    const em = document.createElement('span');
-    em.className = 'text-xl leading-none';
-    em.textContent = sticker.emoji;
+    const em = createStickerVisual(sticker, 'w-7 h-7', 'text-xl');
     tile.appendChild(em);
     dom.pagesInventoryGrid.appendChild(tile);
   });
