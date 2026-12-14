@@ -1,4 +1,7 @@
 export const dom = {
+  startupSplash: document.getElementById('startup-splash'),
+  startupSplashSubtitle: document.getElementById('startup-splash-subtitle'),
+  startupSplashBar: document.getElementById('startup-splash-bar'),
   dayLabel: document.getElementById('day-label'),
   levelTitleBadge: document.getElementById('level-title-badge'),
   bankedXpBadge: document.getElementById('banked-xp-badge'),

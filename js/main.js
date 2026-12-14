@@ -1,4 +1,4 @@
-import { PAGES_CONFIG, getXpForNextLevel } from './catalogs.js';
+import { PAGES_CONFIG, getXpForNextLevel, getTitleForLevel } from './catalogs.js';
 import { dom } from './dom.js';
 import {
   state,
@@ -64,6 +64,7 @@ import {
   footerDrawerOpen,
   setFooterDrawerOpen,
   renderFooterDrawer,
+  triggerAnimation,
 } from './ui/render.js';
 
 dom.tabButtons.forEach(btn => {
@@ -160,6 +161,7 @@ dom.calSubtabButtons.forEach(btn => {
     state.calendarSubtab = btn.dataset.calSubtab;
     saveState();
     renderCalendar();
+    triggerAnimation(dom.calendarGrid, 'panel-enter');
   });
 });
 
@@ -327,8 +329,42 @@ document.addEventListener('visibilitychange', () => {
 });
 
 
+function initStartupSplash() {
+  const splash = dom.startupSplash;
+  if (!splash) {
+    openMorningRecapIfPending();
+    return;
+  }
+
+  const parts = [`Lv. ${state.level} · ${getTitleForLevel(state.level)}`];
+  if (state.streak > 0) parts.push(`🔥 ${state.streak}-Day Streak`);
+  if (dom.startupSplashSubtitle) {
+    dom.startupSplashSubtitle.textContent = parts.join('  ·  ');
+  }
+
+  if (dom.startupSplashBar) {
+    requestAnimationFrame(() => {
+      dom.startupSplashBar.style.width = '100%';
+    });
+  }
+
+  let dismissed = false;
+  const dismissSplash = () => {
+    if (dismissed) return;
+    dismissed = true;
+    splash.classList.add('is-leaving');
+    setTimeout(() => {
+      splash.classList.add('hidden');
+      openMorningRecapIfPending();
+    }, 280);
+  };
+
+  splash.addEventListener('click', dismissSplash);
+  setTimeout(dismissSplash, 780);
+}
+
 // Sync date after all state variables are initialized, restore any running timer, then render
 syncToRealDate();
 restoreTurboTimerIfRunning();
 render();
-openMorningRecapIfPending();
+initStartupSplash();

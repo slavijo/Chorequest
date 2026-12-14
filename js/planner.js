@@ -2,7 +2,7 @@ import { PLANNER_LIBRARY, getCumulativeXpForLevel } from './catalogs.js';
 import { dom } from './dom.js';
 import { state, saveState } from './state.js';
 import { renderMenu } from './ui/chores.js';
-import { render } from './ui/render.js';
+import { render, triggerAnimation } from './ui/render.js';
 
 export let plannerDraft = null;
 
@@ -615,6 +615,7 @@ export function openChorePlanner() {
   plannerDraft = createPlannerDraftFromState();
   renderChorePlanner();
   dom.chorePlannerWorkspace.classList.remove('hidden');
+  triggerAnimation(dom.chorePlannerWorkspace, 'modal-backdrop-in');
   document.body.classList.add('overflow-hidden');
 }
 
