@@ -21,7 +21,7 @@ import {
   formatTime,
   setTurboStatus,
 } from '../turbo.js';
-import { render } from './render.js';
+import { render, triggerAnimation } from './render.js';
 
 export function renderDailyChallenge() {
   dom.challengeTitle.textContent = getTodaysChallenge();
@@ -97,6 +97,7 @@ export function renderMenu() {
   dom.choreMenuBtn.setAttribute('aria-expanded', state.menuOpen ? 'true' : 'false');
   if (state.menuOpen) {
     dom.choreMenuDropdown.classList.remove('hidden');
+    triggerAnimation(dom.choreMenuDropdown, 'menu-pop-in-tr');
   } else {
     dom.choreMenuDropdown.classList.add('hidden');
   }

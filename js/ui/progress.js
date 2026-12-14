@@ -7,7 +7,7 @@ import {
   rollOneEpicPlusSticker,
   checkCollector10Achievement,
 } from '../state.js';
-import { render } from './render.js';
+import { render, triggerAnimation } from './render.js';
 
 export function openEpicPullModal() {
   const count = state.epicPulls || 0;
@@ -82,6 +82,7 @@ export function openEpicPullModal() {
   }
 
   dom.epicPullModal.classList.remove('hidden');
+  triggerAnimation(dom.epicPullModal, 'modal-backdrop-in');
 }
 
 export function closeEpicPullModal() {
@@ -216,9 +217,11 @@ export function renderProgressSubtabs() {
   if (state.progressSubtab === 'levels') {
     dom.progressPanelRecord.classList.add('hidden');
     dom.progressPanelLevels.classList.remove('hidden');
+    triggerAnimation(dom.progressPanelLevels, 'panel-enter');
   } else {
     dom.progressPanelLevels.classList.add('hidden');
     dom.progressPanelRecord.classList.remove('hidden');
+    triggerAnimation(dom.progressPanelRecord, 'panel-enter');
   }
 }
 
@@ -427,6 +430,7 @@ export function openMysteryPullModal() {
   });
 
   dom.mysteryPullModal.classList.remove('hidden');
+  triggerAnimation(dom.mysteryPullModal, 'modal-backdrop-in');
 }
 
 export function closeMysteryPullModal() {

@@ -19,8 +19,9 @@ import {
   addDaysToKey,
   getWeekRangeForDate,
 } from '../state.js';
-import { render } from './render.js';
+import { render, triggerAnimation } from './render.js';
 
+const TILE_VISIBLE_STICKERS = 4;
 let lastTappedDateKey = null;
 let lastTappedTime = 0;
 export let vacationPlannerActive = false;
@@ -472,6 +473,7 @@ export function setCalendarView(viewName) {
   state.calendarView = viewName;
   saveState();
   renderCalendar();
+  triggerAnimation(dom.calendarGrid, 'panel-enter');
 }
 
 export function stepCalendarRange(direction) {

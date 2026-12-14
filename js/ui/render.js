@@ -20,6 +20,13 @@ export function setFooterDrawerOpen(val) {
   footerDrawerOpen = Boolean(val);
 }
 
+export function triggerAnimation(el, className) {
+  if (!el) return;
+  el.classList.remove(className);
+  void el.offsetWidth;
+  el.classList.add(className);
+}
+
 export function renderTurboOnly() {
   renderTurboChallenge();
 }
@@ -106,6 +113,7 @@ export function renderFooterDrawer() {
   dom.footerDrawerBtn.setAttribute('aria-expanded', footerDrawerOpen ? 'true' : 'false');
   if (footerDrawerOpen) {
     dom.footerDrawer.classList.remove('hidden');
+    triggerAnimation(dom.footerDrawer, 'menu-pop-in-br');
   } else {
     dom.footerDrawer.classList.add('hidden');
   }
@@ -118,6 +126,7 @@ export function switchTab(tabName) {
   saveState();
   renderTabs();
   renderActiveTabPanel();
+  triggerAnimation(dom.tabPanels[tabName], 'panel-enter');
   renderMenu();
   renderFooterDrawer();
 }

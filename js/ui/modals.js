@@ -37,7 +37,7 @@ import {
   restoreTurboTimerIfRunning,
 } from '../turbo.js';
 import { clearSelectedInventorySticker } from './pages.js';
-import { render } from './render.js';
+import { render, triggerAnimation } from './render.js';
 
 export function applyTheme() {
   const current = THEMES.find(t => t.id === state.theme);
@@ -307,6 +307,7 @@ function presentSummarySplash({
   dom.windDownStepSummary.classList.remove('hidden');
   dom.windDownStepUnwrap.classList.add('hidden');
   dom.windDownModal.classList.remove('hidden');
+  triggerAnimation(dom.windDownModal, 'modal-backdrop-in');
 
   setTimeout(() => {
     dom.windDownXpBar.style.transition = 'width 650ms cubic-bezier(0.22, 1, 0.36, 1)';
