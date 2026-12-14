@@ -15,8 +15,8 @@ import {
   state,
   saveState,
   grantXp,
-  awardSticker,
   rollRandomSticker,
+  checkCollector10Achievement,
   getActiveBossBattle,
   getDaysBetweenDateKeys,
   formatReadableDate,
@@ -37,6 +37,7 @@ let setupDraft = {
 
 let rescheduleOpen = false;
 let bossTimerInterval = null;
+let lastLootNotice = null;
 
 function clearBossTimer() {
   if (bossTimerInterval) {
@@ -53,15 +54,144 @@ function formatDurationMs(ms) {
   return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
+function formatMinutesLabel(mins) {
+  if (mins % 60 === 0) {
+    const h = mins / 60;
+    return `${h} hr${h === 1 ? '' : 's'}`;
+  }
+  if (mins > 90) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${h}h ${m}m`;
+  }
+  return `${mins} min`;
+}
+
+function getTimedOptionsForTaskCount(count) {
+  const safeCount = Math.max(3, Math.min(6, count || 4));
+  const fastMins = safeCount * 20; // 3->60m (1 hr), 6->120m (2 hrs)
+  const steadyMins = safeCount * 30; // 3->90m, 6->180m (3 hrs)
+  return {
+    fast: {
+      id: 'timed_fast',
+      minutes: fastMins,
+      label: formatMinutesLabel(fastMins),
+      bonusPct: 0.5,
+      bonusText: '+50% XP',
+    },
+    steady: {
+      id: 'timed_steady',
+      minutes: steadyMins,
+      label: formatMinutesLabel(steadyMins),
+      bonusPct: 0.25,
+      bonusText: '+25% XP',
+    },
+  };
+}
+
 function getDefaultScheduleDate() {
   const tomorrow = addDaysToDateKey(state.currentDate, 1);
   return tomorrow <= '2029-12-31' ? tomorrow : state.currentDate;
 }
 
-function getModeLabel(mode) {
-  if (mode === 'timed_2h') return '⏱️ Timed 2h (+50% XP)';
-  if (mode === 'timed_3h') return '⏳ Timed 3h (+25% XP)';
+function getModeLabel(mode, taskCount = 4) {
+  const opts = getTimedOptionsForTaskCount(taskCount);
+  if (mode === 'timed_fast' || mode === 'timed_2h') {
+    return `⏱️ ${opts.fast.label} (${opts.fast.bonusText})`;
+  }
+  if (mode === 'timed_steady' || mode === 'timed_3h') {
+    return `⏳ ${opts.steady.label} (${opts.steady.bonusText})`;
+  }
   return '🆓 Free Fight';
+}
+
+function revealAndStickBossSticker(sticker) {
+  if (!sticker) return;
+  state.stickerCounts[sticker.id] = (state.stickerCounts[sticker.id] || 0) + 1;
+  state.stickerInventory[sticker.id] = (state.stickerInventory[sticker.id] || 0) + 1;
+  checkCollector10Achievement();
+  if (!state.calendarStickers[state.currentDate]) {
+    state.calendarStickers[state.currentDate] = [];
+  }
+  state.calendarStickers[state.currentDate].push(sticker.id);
+}
+
+function awardBossTileLoot(battle, boss, hitIndex) {
+  if (!Array.isArray(battle.earnedLoot)) battle.earnedLoot = [];
+
+  if (hitIndex === 0) {
+    state.epicPulls = (state.epicPulls || 0) + 1;
+    const entry = {
+      type: 'epic_pull',
+      icon: '🔮',
+      title: '+1 Epic+ Pull',
+      sub: 'Open in Progress tab',
+    };
+    battle.earnedLoot.push(entry);
+    return entry;
+  }
+
+  if (hitIndex === 1) {
+    const bossSticker = getStickerById(boss.stickerId);
+    revealAndStickBossSticker(bossSticker);
+    const entry = {
+      type: 'boss_sticker',
+      icon: bossSticker ? bossSticker.emoji : '🏅',
+      title: bossSticker ? bossSticker.name : 'Boss Sticker',
+      sub: 'Boss Sticker (Revealed & stuck!)',
+    };
+    battle.earnedLoot.push(entry);
+    return entry;
+  }
+
+  if (hitIndex === 2) {
+    const alreadyOwned = boss.relic && state.bossRelics.includes(boss.relic.id);
+    if (!alreadyOwned && boss.relic) {
+      state.bossRelics.push(boss.relic.id);
+      const entry = {
+        type: 'relic',
+        icon: boss.relic.emoji,
+        title: boss.relic.name,
+        sub: `NEW RELIC! ${boss.relic.perkText}`,
+      };
+      battle.earnedLoot.push(entry);
+      return entry;
+    }
+    const bonusSticker = rollRandomSticker(false);
+    revealAndStickBossSticker(bonusSticker);
+    const entry = {
+      type: 'mystery_sticker',
+      icon: bonusSticker ? bonusSticker.emoji : '🎁',
+      title: bonusSticker ? bonusSticker.name : 'Mystery Sticker',
+      sub: `${boss.relic ? boss.relic.name + ' owned · ' : ''}Bonus Sticker stuck!`,
+    };
+    battle.earnedLoot.push(entry);
+    return entry;
+  }
+
+  // Tasks 4-6: 50/50 Mystery Sticker (revealed immediately) or Epic+ Pull
+  if (Math.random() < 0.5) {
+    state.epicPulls = (state.epicPulls || 0) + 1;
+    const entry = {
+      type: 'epic_pull',
+      icon: '🔮',
+      title: '+1 Bonus Epic+ Pull',
+      sub: 'Bonus task reward · Progress tab',
+    };
+    battle.earnedLoot.push(entry);
+    return entry;
+  }
+
+  const mysterySticker = rollRandomSticker(false);
+  revealAndStickBossSticker(mysterySticker);
+  const entry = {
+    type: 'mystery_sticker',
+    icon: mysterySticker ? mysterySticker.emoji : '🎁',
+    title: mysterySticker ? mysterySticker.name : 'Mystery Sticker',
+    sub: `Bonus ${mysterySticker ? mysterySticker.rarity : ''} Sticker stuck!`.trim(),
+  };
+  battle.earnedLoot.push(entry);
+  return entry;
 }
 
 export function renderBossTelegraphBanner() {
@@ -108,7 +238,7 @@ export function renderBossTelegraphBanner() {
     sub.textContent =
       battle.status === 'active'
         ? `${doneCount} / ${battle.choreIds.length} deep-clean tiles completed`
-        : `${battle.choreIds.length} deep-clean tasks · ${getModeLabel(battle.mode)}`;
+        : `${battle.choreIds.length} deep-clean tasks · ${getModeLabel(battle.mode, battle.choreIds.length)}`;
     textWrap.appendChild(title);
     textWrap.appendChild(sub);
     left.appendChild(ic);
@@ -150,7 +280,7 @@ export function renderBossTelegraphBanner() {
     title.textContent = `Boss Battle Tomorrow: ${boss.name}`;
     const sub = document.createElement('div');
     sub.className = 'text-[11px] font-bold text-[#8c5a32]';
-    sub.textContent = `${boss.area} deep clean (${battle.choreIds.length} tasks) · ${getModeLabel(battle.mode)}`;
+    sub.textContent = `${boss.area} deep clean (${battle.choreIds.length} tasks) · ${getModeLabel(battle.mode, battle.choreIds.length)}`;
     textWrap.appendChild(title);
     textWrap.appendChild(sub);
     left.appendChild(ic);
@@ -294,7 +424,6 @@ function renderScheduleSetupView(root, animateStep = false) {
   const card = document.createElement('section');
   card.className = `scrapbook-card rounded-3xl p-5 space-y-4${animateStep ? ' panel-enter' : ''}`;
 
-  // Step Indicator Header
   const head = document.createElement('div');
   head.className = 'flex items-center justify-between gap-2 flex-wrap';
   const stepTitles = {
@@ -310,7 +439,7 @@ function renderScheduleSetupView(root, animateStep = false) {
           setupStep === 1
             ? 'Select one of the 4 deep-clean bosses to challenge.'
             : setupStep === 2
-            ? `${selectedBoss.areaEmoji} ${selectedBoss.name} · Pick 3–6 tasks and fight mode.`
+            ? `${selectedBoss.areaEmoji} ${selectedBoss.name} · Pick 3–6 tasks (time limits scale with tasks).`
             : 'Choose a day on the calendar for your boss encounter.'
         }
       </p>
@@ -322,7 +451,6 @@ function renderScheduleSetupView(root, animateStep = false) {
   card.appendChild(head);
 
   if (setupStep === 1) {
-    // Page 1: Full-sized 4-boss selection
     const bossGrid = document.createElement('div');
     bossGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
 
@@ -366,7 +494,6 @@ function renderScheduleSetupView(root, animateStep = false) {
 
     card.appendChild(bossGrid);
   } else if (setupStep === 2) {
-    // Page 2: Choose 3-6 chores & fight mode (time limit)
     const bossPill = document.createElement('div');
     bossPill.className = 'rounded-2xl border-2 border-[#c9a97c] bg-[#fffaf0] p-3 flex items-center gap-3';
     bossPill.innerHTML = `
@@ -431,24 +558,35 @@ function renderScheduleSetupView(root, animateStep = false) {
           if (setupDraft.choreIds.length >= 6) return;
           setupDraft.choreIds = [...setupDraft.choreIds, ch.id];
         }
-        renderBoss();
+        renderBoss(false);
       });
       choreGrid.appendChild(btn);
     });
     step2.appendChild(choreGrid);
     card.appendChild(step2);
 
+    // Loot preview for task count
+    const lootPreview = document.createElement('div');
+    lootPreview.className = 'rounded-2xl border border-[#c9a97c] bg-[#fffaf0] px-3 py-2 text-[11px] font-bold text-[#5c371c]';
+    const extraCount = Math.max(0, selCount - 3);
+    lootPreview.textContent =
+      extraCount > 0
+        ? `🎁 Per-tile loot: 🔮 Epic+ Pull, 🏅 Boss Sticker, 🏆 Relic, plus ${extraCount} bonus roll${extraCount === 1 ? '' : 's'} (🎁 Mystery or 🔮 Epic+)`
+        : '🎁 Per-tile loot: 🔮 Epic+ Pull, 🏅 Boss Sticker & 🏆 Boss Relic';
+    card.appendChild(lootPreview);
+
     const step3 = document.createElement('div');
     step3.className = 'space-y-2';
     const s3Label = document.createElement('div');
     s3Label.className = 'text-xs font-extrabold uppercase tracking-wider text-[#5c371c]';
-    s3Label.textContent = 'Time Limit (Optional XP Boost)';
+    s3Label.textContent = `Time Limit (Scaled to ${selCount} Tasks)`;
     step3.appendChild(s3Label);
 
+    const timedOpts = getTimedOptionsForTaskCount(selCount);
     const modes = [
       { id: 'free', title: '🆓 Free Fight', desc: 'No timer · 25 XP/tile' },
-      { id: 'timed_2h', title: '⏱️ 2 Hours', desc: '+50% XP bonus' },
-      { id: 'timed_3h', title: '⏳ 3 Hours', desc: '+25% XP bonus' },
+      { id: timedOpts.fast.id, title: `⏱️ ${timedOpts.fast.label}`, desc: timedOpts.fast.bonusText },
+      { id: timedOpts.steady.id, title: `⏳ ${timedOpts.steady.label}`, desc: timedOpts.steady.bonusText },
     ];
     const modeRow = document.createElement('div');
     modeRow.className = 'grid grid-cols-3 gap-2';
@@ -467,14 +605,13 @@ function renderScheduleSetupView(root, animateStep = false) {
       `;
       btn.addEventListener('click', () => {
         setupDraft.mode = m.id;
-        renderBoss();
+        renderBoss(false);
       });
       modeRow.appendChild(btn);
     });
     step3.appendChild(modeRow);
     card.appendChild(step3);
 
-    // Opposite Back / Next buttons
     const navRow = document.createElement('div');
     navRow.className = 'flex items-center justify-between gap-3 pt-2';
 
@@ -503,10 +640,8 @@ function renderScheduleSetupView(root, animateStep = false) {
     navRow.appendChild(nextBtn);
     card.appendChild(navRow);
   } else {
-    // Page 3: Calendar-tab mirrored scheduling UI
     const { year, month } = setupCalendarMonth;
 
-    // Month Nav Bar
     const navBar = document.createElement('div');
     navBar.className =
       'flex items-center justify-between bg-[#f3e5c7] border-2 border-[#b08968] rounded-xl px-3 py-2';
@@ -519,7 +654,7 @@ function renderScheduleSetupView(root, animateStep = false) {
       const prevDt = new Date(year, month - 1, 1);
       if (formatDateKey(prevDt) >= CALENDAR_MIN_DATE.slice(0, 7) + '-01') {
         setupCalendarMonth = { year: prevDt.getFullYear(), month: prevDt.getMonth() };
-        renderBoss();
+        renderBoss(false);
       }
     });
 
@@ -535,7 +670,7 @@ function renderScheduleSetupView(root, animateStep = false) {
       const nextDt = new Date(year, month + 1, 1);
       if (formatDateKey(nextDt) <= CALENDAR_MAX_DATE) {
         setupCalendarMonth = { year: nextDt.getFullYear(), month: nextDt.getMonth() };
-        renderBoss();
+        renderBoss(false);
       }
     });
 
@@ -544,7 +679,6 @@ function renderScheduleSetupView(root, animateStep = false) {
     navBar.appendChild(nextBtn);
     card.appendChild(navBar);
 
-    // Weekday headers
     const wkRow = document.createElement('div');
     wkRow.className = 'grid grid-cols-7 gap-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-[#7f5539]';
     ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(w => {
@@ -554,7 +688,6 @@ function renderScheduleSetupView(root, animateStep = false) {
     });
     card.appendChild(wkRow);
 
-    // Calendar days grid
     const grid = document.createElement('div');
     grid.className = 'grid grid-cols-7 gap-1.5';
     const firstOffset = new Date(year, month, 1).getDay();
@@ -601,7 +734,7 @@ function renderScheduleSetupView(root, animateStep = false) {
       if (!isPast) {
         cell.addEventListener('click', () => {
           setupDraft.scheduledDate = dKey;
-          renderBoss();
+          renderBoss(false);
         });
       }
 
@@ -609,9 +742,8 @@ function renderScheduleSetupView(root, animateStep = false) {
     }
     card.appendChild(grid);
 
-    // Selected Date Summary Bar
     const baseTotal = setupDraft.choreIds.length * BOSS_TILE_XP;
-    const mult = setupDraft.mode === 'timed_2h' ? 1.5 : setupDraft.mode === 'timed_3h' ? 1.25 : 1;
+    const mult = setupDraft.mode === 'timed_fast' ? 1.5 : setupDraft.mode === 'timed_steady' ? 1.25 : 1;
     const estXp = Math.round(baseTotal * mult);
 
     const summaryBar = document.createElement('div');
@@ -623,12 +755,11 @@ function renderScheduleSetupView(root, animateStep = false) {
         <div class="text-sm font-extrabold text-[#4a2e16]">📅 ${formatReadableDate(setupDraft.scheduledDate)}</div>
       </div>
       <span class="text-xs font-extrabold text-[#3c6e31] bg-[#dff2d8] border border-[#6a994e] px-2.5 py-1 rounded-xl">
-        +${estXp} XP · +1 Epic+ · +2 Stickers
+        +${estXp} XP · ${setupDraft.choreIds.length} Loot Drops
       </span>
     `;
     card.appendChild(summaryBar);
 
-    // Opposite Back / Confirm buttons
     const navRow = document.createElement('div');
     navRow.className = 'flex items-center justify-between gap-3 pt-1';
 
@@ -650,14 +781,24 @@ function renderScheduleSetupView(root, animateStep = false) {
     confirmBtn.addEventListener('click', () => {
       if (setupDraft.choreIds.length < 3 || setupDraft.choreIds.length > 6) return;
       const chosenDate = setupDraft.scheduledDate || getDefaultScheduleDate();
+      const timedOpts = getTimedOptionsForTaskCount(setupDraft.choreIds.length);
+      const timeLimitMinutes =
+        setupDraft.mode === 'timed_fast'
+          ? timedOpts.fast.minutes
+          : setupDraft.mode === 'timed_steady'
+          ? timedOpts.steady.minutes
+          : null;
+
       const newBattle = {
         id: `boss_${Date.now()}`,
         bossId: selectedBoss.id,
         scheduledDate: chosenDate,
         mode: setupDraft.mode,
         originalMode: setupDraft.mode,
+        timeLimitMinutes,
         choreIds: [...setupDraft.choreIds],
         completedChoreIds: [],
+        earnedLoot: [],
         status: 'scheduled',
         startedAt: null,
         endsAt: null,
@@ -669,6 +810,7 @@ function renderScheduleSetupView(root, animateStep = false) {
       state.bossEveDismissedForId = null;
       setupStep = 1;
       rescheduleOpen = false;
+      lastLootNotice = null;
       saveState();
       render();
     });
@@ -700,7 +842,7 @@ function renderScheduledBossView(root, battle, boss) {
         </span>
         <h2 class="text-xl font-bold text-[#4a2e16] mt-0.5">${boss.name}</h2>
         <p class="text-xs font-bold text-[#7f5539]">
-          ${isBattleDay ? '⚔️ Ready Today!' : `📅 ${formatReadableDate(battle.scheduledDate)} (in ${daysUntil} day${daysUntil === 1 ? '' : 's'})`} · ${getModeLabel(battle.mode)}
+          ${isBattleDay ? '⚔️ Ready Today!' : `📅 ${formatReadableDate(battle.scheduledDate)} (in ${daysUntil} day${daysUntil === 1 ? '' : 's'})`} · ${getModeLabel(battle.mode, battle.choreIds.length)}
         </p>
       </div>
     </div>
@@ -733,20 +875,23 @@ function renderScheduledBossView(root, battle, boss) {
     startBtn.addEventListener('click', () => {
       battle.status = 'active';
       battle.startedAt = Date.now();
-      if (battle.mode === 'timed_2h') {
-        battle.endsAt = battle.startedAt + 2 * 60 * 60 * 1000;
-      } else if (battle.mode === 'timed_3h') {
-        battle.endsAt = battle.startedAt + 3 * 60 * 60 * 1000;
+      const timedOpts = getTimedOptionsForTaskCount(battle.choreIds.length);
+      if (battle.mode === 'timed_fast' || battle.mode === 'timed_2h') {
+        const mins = battle.timeLimitMinutes || timedOpts.fast.minutes;
+        battle.endsAt = battle.startedAt + mins * 60 * 1000;
+      } else if (battle.mode === 'timed_steady' || battle.mode === 'timed_3h') {
+        const mins = battle.timeLimitMinutes || timedOpts.steady.minutes;
+        battle.endsAt = battle.startedAt + mins * 60 * 1000;
       } else {
         battle.endsAt = null;
       }
+      lastLootNotice = null;
       saveState();
       render();
     });
     card.appendChild(startBtn);
   }
 
-  // Reschedule / Cancel controls
   const actions = document.createElement('div');
   actions.className = 'flex flex-wrap items-center gap-2 pt-1';
 
@@ -845,7 +990,12 @@ function completeBossBattle(battle, boss) {
   clearBossTimer();
   const baseXp = battle.choreIds.length * (battle.xpPerTile || BOSS_TILE_XP);
   const activeMode = battle.timerExpired ? 'free' : battle.mode;
-  const bonusPct = activeMode === 'timed_2h' ? 0.5 : activeMode === 'timed_3h' ? 0.25 : 0;
+  const bonusPct =
+    activeMode === 'timed_fast' || activeMode === 'timed_2h'
+      ? 0.5
+      : activeMode === 'timed_steady' || activeMode === 'timed_3h'
+      ? 0.25
+      : 0;
   const speedBonusXp = Math.round(baseXp * bonusPct);
   const totalXp = baseXp + speedBonusXp;
 
@@ -855,25 +1005,15 @@ function completeBossBattle(battle, boss) {
   const endLevel = state.level;
   const endXp = state.xp;
 
-  // Loot: +1 Epic+ pull, +1 Mystery sticker, +1 Boss sticker, +1 Boss Relic (if new)
-  state.epicPulls = (state.epicPulls || 0) + 1;
-  const mysterySticker = rollRandomSticker(false);
-  awardSticker(mysterySticker);
-  const bossSticker = getStickerById(boss.stickerId);
-  if (bossSticker) awardSticker(bossSticker);
-
-  let unlockedNewRelic = false;
-  if (boss.relic && !state.bossRelics.includes(boss.relic.id)) {
-    state.bossRelics.push(boss.relic.id);
-    unlockedNewRelic = true;
-  }
-
   battle.status = 'completed';
   battle.completedAt = state.currentDate;
   state.bossesDefeatedCount = (state.bossesDefeatedCount || 0) + 1;
   if (state.bossEveDismissedForId === battle.id) {
     state.bossEveDismissedForId = null;
   }
+
+  const lootRecap = Array.isArray(battle.earnedLoot) ? [...battle.earnedLoot] : [];
+  lastLootNotice = null;
 
   saveState();
   render();
@@ -889,9 +1029,7 @@ function completeBossBattle(battle, boss) {
     endLevel,
     endXp,
     leveledUp,
-    mysterySticker,
-    bossSticker,
-    unlockedNewRelic,
+    lootRecap,
   });
 }
 
@@ -907,9 +1045,7 @@ function openBossVictoryModal(data) {
     endLevel,
     endXp,
     leveledUp,
-    mysterySticker,
-    bossSticker,
-    unlockedNewRelic,
+    lootRecap,
   } = data;
 
   dom.bossVictoryIcon.textContent = boss.avatar;
@@ -919,7 +1055,14 @@ function openBossVictoryModal(data) {
   dom.bossVictoryBreakdown.innerHTML = '';
   const rows = [
     [`Boss Tasks (${battle.choreIds.length} × ${BOSS_TILE_XP} XP)`, `+${baseXp} XP`],
-    ['Timed Challenge Bonus', speedBonusXp > 0 ? `+${speedBonusXp} XP` : battle.timerExpired ? '0 XP (Converted to Free Fight)' : '0 XP'],
+    [
+      'Timed Challenge Bonus',
+      speedBonusXp > 0
+        ? `+${speedBonusXp} XP`
+        : battle.timerExpired
+        ? '0 XP (Converted to Free Fight)'
+        : '0 XP',
+    ],
   ];
   rows.forEach(([lbl, val]) => {
     const r = document.createElement('div');
@@ -928,7 +1071,8 @@ function openBossVictoryModal(data) {
     dom.bossVictoryBreakdown.appendChild(r);
   });
   const tot = document.createElement('div');
-  tot.className = 'border-t-2 border-dashed border-[#c9a97c] pt-2 mt-1 flex items-center justify-between text-sm font-extrabold text-[#4a2e16]';
+  tot.className =
+    'border-t-2 border-dashed border-[#c9a97c] pt-2 mt-1 flex items-center justify-between text-sm font-extrabold text-[#4a2e16]';
   tot.innerHTML = `<span>Total XP Earned</span><span class="text-[#3c6e31]">+${totalXp} XP</span>`;
   dom.bossVictoryBreakdown.appendChild(tot);
 
@@ -940,17 +1084,7 @@ function openBossVictoryModal(data) {
   dom.bossVictoryXpBar.style.width = `${startPct}%`;
 
   dom.bossVictoryLoot.innerHTML = '';
-  const lootItems = [
-    { icon: '🔮', title: '+1 Epic+ Pull', sub: 'Open in Progress tab' },
-    { icon: '🎁', title: '+1 Mystery Sticker', sub: mysterySticker ? mysterySticker.name : 'Added to queue' },
-    { icon: bossSticker ? bossSticker.emoji : '🏅', title: bossSticker ? bossSticker.name : 'Boss Sticker', sub: 'Boss Victory Sticker' },
-    {
-      icon: boss.relic.emoji,
-      title: boss.relic.name,
-      sub: unlockedNewRelic ? `NEW RELIC! ${boss.relic.perkText}` : `Relic Active: ${boss.relic.perkText}`,
-    },
-  ];
-  lootItems.forEach(item => {
+  lootRecap.forEach(item => {
     const box = document.createElement('div');
     box.className = 'rounded-2xl border-2 border-[#c9a97c] bg-[#fffaf0] p-2.5 text-center space-y-0.5';
     box.innerHTML = `
@@ -998,14 +1132,12 @@ function renderActiveBattleView(root, battle, boss) {
   const currentHp = remainingTasks * 100;
   const hpPct = maxHp > 0 ? Math.round((currentHp / maxHp) * 100) : 0;
 
-  // Check if timed challenge expired
   if (battle.endsAt && !battle.timerExpired && Date.now() >= battle.endsAt) {
     battle.timerExpired = true;
     battle.mode = 'free';
     saveState();
   }
 
-  // Boss Banner & HP Bar
   const banner = document.createElement('section');
   banner.className = 'scrapbook-card rounded-3xl p-5 space-y-3 relative overflow-hidden';
 
@@ -1043,7 +1175,8 @@ function renderActiveBattleView(root, battle, boss) {
         clearBossTimer();
         timerLine.textContent = '🆓 Time expired — converted to Free Fight (finish at your own pace!)';
       } else {
-        const bonusTxt = battle.originalMode === 'timed_2h' ? '+50% XP' : '+25% XP';
+        const bonusTxt =
+          battle.originalMode === 'timed_fast' || battle.originalMode === 'timed_2h' ? '+50% XP' : '+25% XP';
         timerLine.textContent = `⏱️ ${formatDurationMs(rem)} left (${bonusTxt})`;
         timerLine.className = 'text-xs font-extrabold text-[#c1492f]';
       }
@@ -1065,7 +1198,6 @@ function renderActiveBattleView(root, battle, boss) {
   topRow.appendChild(info);
   banner.appendChild(topRow);
 
-  // Boss HP Bar
   const hpWrap = document.createElement('div');
   hpWrap.className = 'space-y-1';
   const hpHeader = document.createElement('div');
@@ -1087,9 +1219,34 @@ function renderActiveBattleView(root, battle, boss) {
   hpWrap.appendChild(hpHeader);
   hpWrap.appendChild(hpTrack);
   banner.appendChild(hpWrap);
+
+  // Per-task loot milestones strip
+  const lootMilestones = ['🔮 Epic+', '🏅 Boss Sticker', '🏆 Relic'];
+  for (let i = 3; i < totalTasks; i++) lootMilestones.push('🎁/🔮 Bonus');
+  const strip = document.createElement('div');
+  strip.className = 'flex flex-wrap gap-1.5 pt-1';
+  lootMilestones.forEach((lbl, idx) => {
+    const unlocked = idx < doneIds.length;
+    const pill = document.createElement('span');
+    pill.className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
+      unlocked
+        ? 'bg-[#dff2d8] text-[#2d4f27] border-[#6a994e]'
+        : 'bg-[#fffaf0] text-[#7f5539] border-[#c9a97c]'
+    }`;
+    pill.textContent = `${unlocked ? '✓ ' : `${idx + 1}. `}${lbl}`;
+    strip.appendChild(pill);
+  });
+  banner.appendChild(strip);
+
+  if (lastLootNotice) {
+    const notice = document.createElement('div');
+    notice.className = 'rounded-2xl border-2 border-[#6a994e] bg-[#dff2d8] px-3 py-2 flex items-center gap-2 text-xs font-extrabold text-[#2d4f27]';
+    notice.innerHTML = `<span class="text-lg leading-none">${lastLootNotice.icon}</span><span>Unlocked: ${lastLootNotice.title} — ${lastLootNotice.sub}</span>`;
+    banner.appendChild(notice);
+  }
+
   root.appendChild(banner);
 
-  // Task Tiles
   const tilesCard = document.createElement('section');
   tilesCard.className = 'scrapbook-card rounded-3xl p-5 space-y-3';
   const tilesHead = document.createElement('div');
@@ -1148,15 +1305,17 @@ function renderActiveBattleView(root, battle, boss) {
         animatingHit = true;
 
         flingTileToBoss(tile, avatarEl, hpWrap, () => {
+          const hitIdx = battle.completedChoreIds.length;
           if (!battle.completedChoreIds.includes(cid)) {
             battle.completedChoreIds.push(cid);
           }
 
-          // Impact feedback on boss avatar + HP bar
+          lastLootNotice = awardBossTileLoot(battle, boss, hitIdx);
+
           triggerAnimation(avatarEl, 'boss-hit-shake');
           const dmgPop = document.createElement('span');
           dmgPop.className = 'boss-dmg-pop absolute left-1/2 top-0 text-sm font-black text-[#c1492f] pointer-events-none whitespace-nowrap';
-          dmgPop.textContent = '-100 DMG! 💥';
+          dmgPop.textContent = `-100 DMG! ${lastLootNotice.icon}`;
           avatarWrap.appendChild(dmgPop);
           setTimeout(() => dmgPop.remove(), 680);
 
@@ -1172,7 +1331,7 @@ function renderActiveBattleView(root, battle, boss) {
             if (battle.completedChoreIds.length >= totalTasks) {
               completeBossBattle(battle, boss);
             } else {
-              renderBoss();
+              render();
             }
           }, 360);
         });
