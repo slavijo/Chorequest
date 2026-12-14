@@ -36,46 +36,248 @@ export const RARITY_TIERS = {
   }
 };
 
-const ORIGINAL_TEN_STICKERS = [
-  // Level 1 (5 stickers)
-  { id: 'star', emoji: '🌟', name: 'Sparkle Star', rarity: 'Common', unlockLevel: 1 },
-  { id: 'sprout', emoji: '🌱', name: 'Tidy Sprout', rarity: 'Uncommon', unlockLevel: 1 },
-  { id: 'bolt', emoji: '⚡', name: 'Turbo Broom', rarity: 'Rare', unlockLevel: 1 },
-  { id: 'dragon', emoji: '🐉', name: 'Clean Dragon', rarity: 'Epic', unlockLevel: 1 },
-  { id: 'crown', emoji: '👑', name: 'Golden Crown', rarity: 'Legendary', unlockLevel: 1 },
-  // Level 2 (5 stickers)
-  { id: 'berry', emoji: '🍓', name: 'Berry Tart', rarity: 'Common', unlockLevel: 2 },
-  { id: 'mushroom', emoji: '🍄', name: 'Forest Shroom', rarity: 'Uncommon', unlockLevel: 2 },
-  { id: 'bee', emoji: '🐝', name: 'Busy Bee', rarity: 'Rare', unlockLevel: 2 },
-  { id: 'fox', emoji: '🦊', name: 'Cozy Fox', rarity: 'Epic', unlockLevel: 2 },
-  { id: 'rainbow', emoji: '🌈', name: 'Prism Feather', rarity: 'Legendary', unlockLevel: 2 }
-].map(st => ({
-  ...st,
-  ...RARITY_TIERS[st.rarity],
-  emoji: st.emoji
-}));
+export const LEVEL_STICKER_THEMES = [
+  {
+    level: 1,
+    theme: 'Plants',
+    items: [
+      { id: 'lv1_common', emoji: '🌱', name: 'Baby Sprout', rarity: 'Common' },
+      { id: 'lv1_uncommon', emoji: '🪴', name: 'Potted Pothos', rarity: 'Uncommon' },
+      { id: 'lv1_rare', emoji: '🌵', name: 'Prickly Cactus', rarity: 'Rare' },
+      { id: 'lv1_epic', emoji: '🌿', name: 'Monstera Leaf', rarity: 'Epic' },
+      { id: 'lv1_legendary', emoji: '🪷', name: 'Golden Bonsai', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 2,
+    theme: 'Mushrooms',
+    items: [
+      { id: 'lv2_common', emoji: '🍄', name: 'Button Cap', rarity: 'Common' },
+      { id: 'lv2_uncommon', emoji: '🟫', name: 'Morel Cap', rarity: 'Uncommon' },
+      { id: 'lv2_rare', emoji: '🍄', name: 'Spotted Toadstool', rarity: 'Rare' },
+      { id: 'lv2_epic', emoji: '✨', name: 'Glow Shroom', rarity: 'Epic' },
+      { id: 'lv2_legendary', emoji: '👑', name: 'Crystal Fungi', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 3,
+    theme: 'Cats',
+    items: [
+      { id: 'lv3_common', emoji: '🐱', name: 'Tabby Kitten', rarity: 'Common' },
+      { id: 'lv3_uncommon', emoji: '🐈', name: 'Tuxedo Cat', rarity: 'Uncommon' },
+      { id: 'lv3_rare', emoji: '🧶', name: 'Calico Loaf', rarity: 'Rare' },
+      { id: 'lv3_epic', emoji: '🐈‍⬛', name: 'Midnight Cat', rarity: 'Epic' },
+      { id: 'lv3_legendary', emoji: '🦁', name: 'Royal Lioncat', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 4,
+    theme: 'Dogs',
+    items: [
+      { id: 'lv4_common', emoji: '🐶', name: 'Golden Pup', rarity: 'Common' },
+      { id: 'lv4_uncommon', emoji: '🐕', name: 'Corgi Wiggle', rarity: 'Uncommon' },
+      { id: 'lv4_rare', emoji: '🦴', name: 'Spotted Dalmatian', rarity: 'Rare' },
+      { id: 'lv4_epic', emoji: '🐺', name: 'Fluffy Husky', rarity: 'Epic' },
+      { id: 'lv4_legendary', emoji: '🦮', name: 'Hero Hound', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 5,
+    theme: 'Weather',
+    items: [
+      { id: 'lv5_common', emoji: '☁️', name: 'Puffy Cloud', rarity: 'Common' },
+      { id: 'lv5_uncommon', emoji: '🌦️', name: 'Sun Shower', rarity: 'Uncommon' },
+      { id: 'lv5_rare', emoji: '⚡', name: 'Storm Bolt', rarity: 'Rare' },
+      { id: 'lv5_epic', emoji: '🌈', name: 'Double Rainbow', rarity: 'Epic' },
+      { id: 'lv5_legendary', emoji: '🌌', name: 'Aurora Sky', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 6,
+    theme: 'Candies',
+    items: [
+      { id: 'lv6_common', emoji: '🍬', name: 'Wrapped Mint', rarity: 'Common' },
+      { id: 'lv6_uncommon', emoji: '🍭', name: 'Swirl Lollipop', rarity: 'Uncommon' },
+      { id: 'lv6_rare', emoji: '🐻', name: 'Gummy Bear', rarity: 'Rare' },
+      { id: 'lv6_epic', emoji: '🍫', name: 'Caramel Truffle', rarity: 'Epic' },
+      { id: 'lv6_legendary', emoji: '🍯', name: 'Sugar Crown', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 7,
+    theme: 'Cake',
+    items: [
+      { id: 'lv7_common', emoji: '🧁', name: 'Vanilla Cupcake', rarity: 'Common' },
+      { id: 'lv7_uncommon', emoji: '🍰', name: 'Strawberry Slice', rarity: 'Uncommon' },
+      { id: 'lv7_rare', emoji: '🥐', name: 'Matcha Roll Cake', rarity: 'Rare' },
+      { id: 'lv7_epic', emoji: '🎂', name: 'Berry Layer Cake', rarity: 'Epic' },
+      { id: 'lv7_legendary', emoji: '🏰', name: 'Grand Tier Cake', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 8,
+    theme: 'Camping',
+    items: [
+      { id: 'lv8_common', emoji: '🪵', name: 'Camp Log', rarity: 'Common' },
+      { id: 'lv8_uncommon', emoji: '⛺', name: 'Cozy Tent', rarity: 'Uncommon' },
+      { id: 'lv8_rare', emoji: '🔦', name: 'Brass Lantern', rarity: 'Rare' },
+      { id: 'lv8_epic', emoji: '🔥', name: 'Starry Campfire', rarity: 'Epic' },
+      { id: 'lv8_legendary', emoji: '🏔️', name: 'Summit Cabin', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 9,
+    theme: 'Sushi Rolls',
+    items: [
+      { id: 'lv9_common', emoji: '🍙', name: 'Cucumber Maki', rarity: 'Common' },
+      { id: 'lv9_uncommon', emoji: '🍣', name: 'Salmon Nigiri', rarity: 'Uncommon' },
+      { id: 'lv9_rare', emoji: '🥑', name: 'California Roll', rarity: 'Rare' },
+      { id: 'lv9_epic', emoji: '🍤', name: 'Tempura Dragon', rarity: 'Epic' },
+      { id: 'lv9_legendary', emoji: '🍱', name: 'Omakase Boat', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 10,
+    theme: 'Beach Stuff',
+    items: [
+      { id: 'lv10_common', emoji: '🐚', name: 'Seashell', rarity: 'Common' },
+      { id: 'lv10_uncommon', emoji: '🩴', name: 'Flip Flops', rarity: 'Uncommon' },
+      { id: 'lv10_rare', emoji: '🏖️', name: 'Beach Umbrella', rarity: 'Rare' },
+      { id: 'lv10_epic', emoji: '🏄', name: 'Retro Surfboard', rarity: 'Epic' },
+      { id: 'lv10_legendary', emoji: '🏰', name: 'Sandcastle King', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 11,
+    theme: 'Shoes',
+    items: [
+      { id: 'lv11_common', emoji: '👟', name: 'Canvas Sneaker', rarity: 'Common' },
+      { id: 'lv11_uncommon', emoji: '🥾', name: 'Trail Boot', rarity: 'Uncommon' },
+      { id: 'lv11_rare', emoji: '🛼', name: 'Retro Roller', rarity: 'Rare' },
+      { id: 'lv11_epic', emoji: '⚡', name: 'Winged Runner', rarity: 'Epic' },
+      { id: 'lv11_legendary', emoji: '🪽', name: 'Hermes Kicks', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 12,
+    theme: 'Cars',
+    items: [
+      { id: 'lv12_common', emoji: '🚗', name: 'Compact Coupe', rarity: 'Common' },
+      { id: 'lv12_uncommon', emoji: '🚕', name: 'City Taxi', rarity: 'Uncommon' },
+      { id: 'lv12_rare', emoji: '🚙', name: 'Classic Beetle', rarity: 'Rare' },
+      { id: 'lv12_epic', emoji: '🏎️', name: 'Turbo Roadster', rarity: 'Epic' },
+      { id: 'lv12_legendary', emoji: '🏁', name: 'Grand Prix GT', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 13,
+    theme: 'Tractors',
+    items: [
+      { id: 'lv13_common', emoji: '🚜', name: 'Garden Tractor', rarity: 'Common' },
+      { id: 'lv13_uncommon', emoji: '🌾', name: 'Hay Hauler', rarity: 'Uncommon' },
+      { id: 'lv13_rare', emoji: '🟩', name: 'Orchard Rig', rarity: 'Rare' },
+      { id: 'lv13_epic', emoji: '⚙️', name: 'Vintage Diesel', rarity: 'Epic' },
+      { id: 'lv13_legendary', emoji: '🏆', name: 'Golden Harvester', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 14,
+    theme: 'Feathers',
+    items: [
+      { id: 'lv14_common', emoji: '🪶', name: 'Sparrow Plume', rarity: 'Common' },
+      { id: 'lv14_uncommon', emoji: '🕊️', name: 'Dove Quill', rarity: 'Uncommon' },
+      { id: 'lv14_rare', emoji: '🦉', name: 'Barn Owl Plume', rarity: 'Rare' },
+      { id: 'lv14_epic', emoji: '🦚', name: 'Peacock Eye', rarity: 'Epic' },
+      { id: 'lv14_legendary', emoji: '🔥', name: 'Phoenix Plume', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 15,
+    theme: 'Earth',
+    items: [
+      { id: 'lv15_common', emoji: '🪨', name: 'River Pebble', rarity: 'Common' },
+      { id: 'lv15_uncommon', emoji: '🪵', name: 'Mossy Boulder', rarity: 'Uncommon' },
+      { id: 'lv15_rare', emoji: '💎', name: 'Quartz Geode', rarity: 'Rare' },
+      { id: 'lv15_epic', emoji: '⛰️', name: 'Canyon Spire', rarity: 'Epic' },
+      { id: 'lv15_legendary', emoji: '🌍', name: 'Gaia Crystal', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 16,
+    theme: 'Water',
+    items: [
+      { id: 'lv16_common', emoji: '💧', name: 'Dew Drop', rarity: 'Common' },
+      { id: 'lv16_uncommon', emoji: '🫧', name: 'Tide Bubble', rarity: 'Uncommon' },
+      { id: 'lv16_rare', emoji: '🌊', name: 'Cresting Wave', rarity: 'Rare' },
+      { id: 'lv16_epic', emoji: '🌀', name: 'Whirlpool', rarity: 'Epic' },
+      { id: 'lv16_legendary', emoji: '🔱', name: 'Ocean Trident', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 17,
+    theme: 'Air',
+    items: [
+      { id: 'lv17_common', emoji: '🍃', name: 'Breeze Leaf', rarity: 'Common' },
+      { id: 'lv17_uncommon', emoji: '🎐', name: 'Wind Chime', rarity: 'Uncommon' },
+      { id: 'lv17_rare', emoji: '🪁', name: 'Sky Kite', rarity: 'Rare' },
+      { id: 'lv17_epic', emoji: '🌪️', name: 'Tempest Swirl', rarity: 'Epic' },
+      { id: 'lv17_legendary', emoji: '🪽', name: 'Zephyr Wings', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 18,
+    theme: 'Fire',
+    items: [
+      { id: 'lv18_common', emoji: '🕯️', name: 'Candle Spark', rarity: 'Common' },
+      { id: 'lv18_uncommon', emoji: '🔥', name: 'Hearth Flame', rarity: 'Uncommon' },
+      { id: 'lv18_rare', emoji: '🏮', name: 'Ember Lantern', rarity: 'Rare' },
+      { id: 'lv18_epic', emoji: '☄️', name: 'Solar Flare', rarity: 'Epic' },
+      { id: 'lv18_legendary', emoji: '🌋', name: 'Inferno Crown', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 19,
+    theme: 'Swords & Shields',
+    items: [
+      { id: 'lv19_common', emoji: '🗡️', name: 'Oak Buckler', rarity: 'Common' },
+      { id: 'lv19_uncommon', emoji: '⚔️', name: 'Iron Shortsword', rarity: 'Uncommon' },
+      { id: 'lv19_rare', emoji: '🛡️', name: 'Crested Kite Shield', rarity: 'Rare' },
+      { id: 'lv19_epic', emoji: '💠', name: 'Runed Broadsword', rarity: 'Epic' },
+      { id: 'lv19_legendary', emoji: '👑', name: 'Aegis & Excalibur', rarity: 'Legendary' },
+    ]
+  },
+  {
+    level: 20,
+    theme: 'Tiny Wizards',
+    items: [
+      { id: 'lv20_common', emoji: '🧙', name: 'Apprentice Hat', rarity: 'Common' },
+      { id: 'lv20_uncommon', emoji: '🧪', name: 'Pocket Potion', rarity: 'Uncommon' },
+      { id: 'lv20_rare', emoji: '🪄', name: 'Starlight Wand', rarity: 'Rare' },
+      { id: 'lv20_epic', emoji: '📖', name: 'Tiny Spellbook', rarity: 'Epic' },
+      { id: 'lv20_legendary', emoji: '🔮', name: 'Archmage Gnome', rarity: 'Legendary' },
+    ]
+  }
+];
 
-// Levels 3 through 20: 5 placeholder stickers per level (90 more = 100 total)
-const LEVEL_PLACEHOLDER_STICKERS = [];
-const LEVEL_RARITY_ORDER = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
-for (let lvl = 3; lvl <= 20; lvl++) {
-  LEVEL_RARITY_ORDER.forEach(rarity => {
-    const tier = RARITY_TIERS[rarity];
-    LEVEL_PLACEHOLDER_STICKERS.push({
-      id: `lvl${lvl}_${rarity.toLowerCase()}`,
-      emoji: tier.emoji,
-      name: `Level ${lvl} ${rarity}`,
-      rarity,
-      unlockLevel: lvl,
+const THEMED_RANDOM_STICKERS = LEVEL_STICKER_THEMES.flatMap(group =>
+  group.items.map(item => {
+    const tier = RARITY_TIERS[item.rarity];
+    return {
+      id: item.id,
+      emoji: item.emoji,
+      name: item.name,
+      theme: group.theme,
+      rarity: item.rarity,
+      unlockLevel: group.level,
       weight: tier.weight,
       bonusWeight: tier.bonusWeight,
       badgeClass: tier.badgeClass,
-      cardClass: tier.cardClass
-    });
-  });
-}
+      cardClass: tier.cardClass,
+    };
+  })
+);
 
-export const RANDOM_STICKERS = [...ORIGINAL_TEN_STICKERS, ...LEVEL_PLACEHOLDER_STICKERS];
+export const RANDOM_STICKERS = THEMED_RANDOM_STICKERS;
 
 // 15 Streak Milestone Stickers
 const STREAK_MILESTONES = [
@@ -495,3 +697,27 @@ export const DEFAULT_CHORES = [
   { id: 5, title: 'Take trash to curb', icon: '🚛', effort: 1, xpValue: 15, done: false, daysOfWeek: [1, 5] }
 ];
 
+
+export function getStickerImageSrc(sticker) {
+  if (!sticker || !sticker.id) return '';
+  return `./assets/stickers/${sticker.id}.png`;
+}
+
+export function createStickerVisual(sticker, imgSizeClass = 'w-10 h-10', emojiClass = 'text-3xl', extraClass = '') {
+  const wrap = document.createElement('span');
+  wrap.className = `inline-flex items-center justify-center shrink-0 ${extraClass}`.trim();
+  if (!sticker) return wrap;
+
+  const img = document.createElement('img');
+  img.src = getStickerImageSrc(sticker);
+  img.alt = sticker.name || '';
+  img.loading = 'lazy';
+  img.draggable = false;
+  img.className = `${imgSizeClass} object-contain select-none pointer-events-none`.trim();
+  img.addEventListener('error', () => {
+    wrap.textContent = sticker.emoji || '⭐';
+    wrap.className = `${emojiClass} leading-none inline-flex items-center justify-center shrink-0 select-none ${extraClass}`.trim();
+  });
+  wrap.appendChild(img);
+  return wrap;
+}

@@ -185,6 +185,33 @@ export function normalizeLoadedState(parsed) {
     };
 }
 
+const LEGACY_STICKER_ID_MAP = {
+  star: 'lv1_common',
+  sprout: 'lv1_uncommon',
+  bolt: 'lv1_rare',
+  dragon: 'lv1_epic',
+  crown: 'lv1_legendary',
+  berry: 'lv2_common',
+  mushroom: 'lv2_uncommon',
+  bee: 'lv2_rare',
+  fox: 'lv2_epic',
+  rainbow: 'lv2_legendary',
+};
+
+function migrateStickerId(id) {
+  return LEGACY_STICKER_ID_MAP[id] || id;
+}
+
+function migrateStickerCountMap(mapObj) {
+  const out = {};
+  if (!mapObj || typeof mapObj !== 'object') return out;
+  Object.entries(mapObj).forEach(([k, v]) => {
+    const mk = migrateStickerId(k);
+    out[mk] = (out[mk] || 0) + (Number(v) || 0);
+  });
+  return out;
+}
+
 export function loadState() {
   try {
     const raw = loadRawState();
