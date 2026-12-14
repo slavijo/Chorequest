@@ -163,9 +163,19 @@ export function renderStickerRecord() {
         : 'border-dashed border-[#c7a477] bg-[#f7ecd5]/75 opacity-75'
     }`;
 
-    const emoji = document.createElement('div');
-    emoji.className = `text-xl leading-none ${isCollected ? '' : 'grayscale opacity-50'}`;
-    emoji.textContent = isLevelLocked ? '🔒' : sticker.emoji;
+    let emoji;
+    if (isLevelLocked) {
+      emoji = document.createElement('div');
+      emoji.className = 'text-xl leading-none grayscale opacity-50';
+      emoji.textContent = '🔒';
+    } else {
+      emoji = createStickerVisual(
+        sticker,
+        'w-9 h-9',
+        'text-xl',
+        isCollected ? '' : 'grayscale opacity-50'
+      );
+    }
 
     const name = document.createElement('div');
     name.className = 'text-[10px] font-extrabold text-[#4a2e16] leading-tight truncate w-full';
@@ -314,22 +324,21 @@ export function renderLevelProgress() {
     stTag.className = 'text-[10px] font-extrabold uppercase tracking-wider text-[#7f5539]';
     stTag.textContent = '+5 Stickers';
 
-    const icons = levelStickers.map(st => (isUnlocked ? st.emoji : '🔒'));
+    const makeRoadmapSlot = st => {
+      if (!isUnlocked) {
+        const sp = document.createElement('span');
+        sp.textContent = '🔒';
+        return sp;
+      }
+      return createStickerVisual(st, 'w-5 h-5', 'text-base');
+    };
     const rowTop = document.createElement('div');
     rowTop.className = 'flex items-center justify-center gap-2 text-base leading-none';
-    icons.slice(0, 3).forEach(ic => {
-      const sp = document.createElement('span');
-      sp.textContent = ic;
-      rowTop.appendChild(sp);
-    });
+    levelStickers.slice(0, 3).forEach(st => rowTop.appendChild(makeRoadmapSlot(st)));
 
     const rowBot = document.createElement('div');
     rowBot.className = 'flex items-center justify-center gap-2 text-base leading-none';
-    icons.slice(3, 5).forEach(ic => {
-      const sp = document.createElement('span');
-      sp.textContent = ic;
-      rowBot.appendChild(sp);
-    });
+    levelStickers.slice(3, 5).forEach(st => rowBot.appendChild(makeRoadmapSlot(st)));
 
     stickerBox.appendChild(stTag);
     stickerBox.appendChild(rowTop);
