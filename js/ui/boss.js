@@ -281,7 +281,7 @@ function renderLockedBossView(root) {
   root.appendChild(renderRelicsShelf());
 }
 
-function renderScheduleSetupView(root) {
+function renderScheduleSetupView(root, animateStep = false) {
   if (!setupDraft.scheduledDate || setupDraft.scheduledDate < state.currentDate) {
     setupDraft.scheduledDate = getDefaultScheduleDate();
   }
@@ -292,7 +292,7 @@ function renderScheduleSetupView(root) {
   const selectedBoss = getBossById(setupDraft.bossId) || BOSS_CATALOG[0];
 
   const card = document.createElement('section');
-  card.className = 'scrapbook-card rounded-3xl p-5 space-y-4 panel-enter';
+  card.className = `scrapbook-card rounded-3xl p-5 space-y-4${animateStep ? ' panel-enter' : ''}`;
 
   // Step Indicator Header
   const head = document.createElement('div');
@@ -359,7 +359,7 @@ function renderScheduleSetupView(root) {
           setupDraft.choreIds = b.chores.slice(0, 4).map(c => c.id);
         }
         setupStep = 2;
-        renderBoss();
+        renderBoss(true);
       });
       bossGrid.appendChild(btn);
     });
@@ -485,7 +485,7 @@ function renderScheduleSetupView(root) {
     backBtn.textContent = '← Back';
     backBtn.addEventListener('click', () => {
       setupStep = 1;
-      renderBoss();
+      renderBoss(true);
     });
 
     const nextBtn = document.createElement('button');
@@ -496,7 +496,7 @@ function renderScheduleSetupView(root) {
     nextBtn.addEventListener('click', () => {
       if (setupDraft.choreIds.length < 3) return;
       setupStep = 3;
-      renderBoss();
+      renderBoss(true);
     });
 
     navRow.appendChild(backBtn);
@@ -639,7 +639,7 @@ function renderScheduleSetupView(root) {
     backBtn.textContent = '← Back';
     backBtn.addEventListener('click', () => {
       setupStep = 2;
-      renderBoss();
+      renderBoss(true);
     });
 
     const confirmBtn = document.createElement('button');
@@ -1186,7 +1186,7 @@ function renderActiveBattleView(root, battle, boss) {
   root.appendChild(tilesCard);
 }
 
-export function renderBoss() {
+export function renderBoss(animateStep = false) {
   const root = dom.bossPanelRoot;
   if (!root) return;
   clearBossTimer();
@@ -1199,7 +1199,7 @@ export function renderBoss() {
 
   const active = getActiveBossBattle();
   if (!active) {
-    renderScheduleSetupView(root);
+    renderScheduleSetupView(root, animateStep);
     return;
   }
 
