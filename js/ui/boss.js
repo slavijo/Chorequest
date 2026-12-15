@@ -1313,7 +1313,8 @@ function renderActiveBattleView(root, battle, boss) {
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.disabled = isDone;
-    tile.className = `relative overflow-hidden text-left border-0 p-2.5 sm:p-3 flex flex-col justify-between min-h-[118px] sm:min-h-[136px] transition ${
+    const tileHeightCls = rows === 1 ? 'min-h-[144px] sm:min-h-[176px]' : 'min-h-[126px] sm:min-h-[148px]';
+    tile.className = `relative overflow-hidden text-left border-0 p-2.5 sm:p-3 flex flex-col justify-between ${tileHeightCls} transition ${
       isDone
         ? 'cursor-default'
         : 'cursor-pointer hover:brightness-105 active:scale-[0.98]'
@@ -1322,14 +1323,23 @@ function renderActiveBattleView(root, battle, boss) {
     if (boss.image) {
       const col = idx % cols;
       const row = Math.floor(idx / cols);
-      const posX = cols > 1 ? (col / (cols - 1)) * 100 : 50;
-      const posY = rows > 1 ? (row / (rows - 1)) * 100 : 50;
-      const artLayer = document.createElement('div');
-      artLayer.className = `absolute inset-0 bg-no-repeat transition ${isDone ? 'grayscale opacity-35' : ''}`;
-      artLayer.style.backgroundImage = `url('${boss.image}')`;
-      artLayer.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
-      artLayer.style.backgroundPosition = `${posX}% ${posY}%`;
-      tile.appendChild(artLayer);
+      const artWrap = document.createElement('div');
+      artWrap.className = `absolute inset-0 overflow-hidden pointer-events-none transition ${isDone ? 'grayscale opacity-35' : ''}`;
+
+      const artCanvas = document.createElement('div');
+      artCanvas.style.position = 'absolute';
+      artCanvas.style.width = `calc(${cols * 100}% + ${(cols - 1) * 4}px)`;
+      artCanvas.style.height = `calc(${rows * 100}% + ${(rows - 1) * 4}px)`;
+      artCanvas.style.left = `calc(-${col * 100}% - ${col * 4}px)`;
+      artCanvas.style.top = `calc(-${row * 100}% - ${row * 4}px)`;
+
+      const artImg = document.createElement('img');
+      artImg.src = boss.image;
+      artImg.alt = '';
+      artImg.className = 'w-full h-full object-cover object-center pointer-events-none select-none';
+      artCanvas.appendChild(artImg);
+      artWrap.appendChild(artCanvas);
+      tile.appendChild(artWrap);
 
       const scrim = document.createElement('div');
       scrim.className = 'absolute inset-0 pointer-events-none';
