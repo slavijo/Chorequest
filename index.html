@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/themes.css?v=1.0.4" />
+  <link rel="stylesheet" href="./css/themes.css?v=1.0.12" />
 </head>
-<body class="min-h-screen pt-7 pb-24 px-4">
+<body class="min-h-screen pt-7 pb-28 px-4">
   <!-- Startup Splash Screen -->
   <div
     id="startup-splash"
@@ -21,7 +21,7 @@
     <div class="scrapbook-card rounded-3xl w-full max-w-xs p-6 text-center space-y-3 relative">
       <div class="washi-tape left-5 -rotate-3"></div>
       <div class="washi-tape right-5 rotate-3" style="background: rgba(244, 185, 98, 0.82);"></div>
-      <div class="splash-emblem text-5xl leading-none pt-1" aria-hidden="true">📖</div>
+      <div class="splash-emblem flex justify-center pt-1 text-[#6b4226]" aria-hidden="true"><span data-cq-icon="pages" class="w-12 h-12 inline-flex"></span></div>
       <div class="space-y-1">
         <h2 class="text-3xl font-bold text-[#4a2e16] tracking-tight leading-none font-toon">Chore Quest</h2>
         <p id="startup-splash-subtitle" class="text-xs font-extrabold text-[#7f5539]">Scrapbook Edition</p>
@@ -63,7 +63,7 @@
               id="level-title-badge"
               class="inline-block text-xs font-extrabold text-[#7a3e0e] bg-[#ffe89e] border-2 border-[#8c5a32] px-2.5 py-0.5 rounded-full"
             >
-              ⭐ Lv. 1 · Tidy Sprout
+              <span data-cq-icon="star" class="w-3.5 h-3.5 inline-flex align-middle mr-1"></span><span>Lv. 1 · Tidy Sprout</span>
             </span>
           </div>
         </div>
@@ -71,7 +71,7 @@
         <!-- Compact Streak Counter + Wind Down Button (Top Right) -->
         <div class="shrink-0 w-[114px] flex flex-col items-stretch gap-1.5">
           <div id="streak-counter-box" class="w-full flex items-center justify-center gap-2 bg-[#fff1c9] border-[2.5px] border-[#8c5a32] px-2.5 py-1.5 rounded-2xl shadow-[0_3px_0_#c48f45]">
-            <span class="text-xl leading-none" aria-hidden="true">🔥</span>
+            <span data-cq-icon="flame" class="w-5 h-5 inline-flex text-[#c85a17] shrink-0" aria-hidden="true"></span>
             <div class="leading-tight">
               <div class="flex items-center gap-1">
                 <span class="text-lg font-bold text-[#9c4221] leading-none font-toon" id="streak-count">0</span>
@@ -79,7 +79,7 @@
                   id="streak-saver-badge"
                   title="Streak Savers (auto-protect your streak if you miss a day)"
                   class="hidden text-[10px] font-extrabold text-[#1d4e7a] bg-[#d8effc] border border-[#4ea8de] px-1 rounded-full leading-tight"
-                >🛡️0</span>
+                ><span data-cq-icon="shield" class="w-3 h-3 inline-flex align-middle mr-0.5"></span>0</span>
               </div>
               <div class="text-[10px] font-extrabold text-[#8c5a32]">Day Streak</div>
             </div>
@@ -90,7 +90,7 @@
             type="button"
             class="toon-btn w-full bg-[#5e548e] hover:bg-[#4c4378] text-white font-extrabold px-2 py-1.5 rounded-xl cursor-pointer flex flex-col items-center justify-center leading-tight"
           >
-            <span class="text-[11px] flex items-center gap-1"><span>🌙</span><span>Wind Down</span></span>
+            <span class="text-[11px] flex items-center gap-1"><span data-cq-icon="moon" class="w-3.5 h-3.5 inline-flex"></span><span>Wind Down</span></span>
             <span class="text-[10px] font-bold text-[#e6dff5]">(+10 XP)</span>
           </button>
         </div>
@@ -199,7 +199,7 @@
         <div class="flex items-center justify-between gap-3">
           <div class="space-y-1 min-w-0">
             <span class="inline-block text-xs font-bold uppercase tracking-wider text-[#8c2f1b] bg-[#ffd0bd] border-2 border-[#8c2f1b] px-2.5 py-0.5 rounded-full">
-              ⚡ Turbo Challenge
+              <span data-cq-icon="bolt" class="w-4 h-4 inline-flex align-middle mr-1"></span><span>Turbo Challenge</span>
             </span>
             <p id="turbo-title" class="text-sm font-extrabold text-[#4a2e16] pt-0.5">
               Clear and wipe down the kitchen table
@@ -256,7 +256,7 @@
                 type="button"
                 class="w-full text-left px-3.5 py-2 text-sm font-bold text-[#4a2e16] hover:bg-[#f7ecd5] flex items-center gap-2 cursor-pointer"
               >
-                <span aria-hidden="true">📅</span>
+                <span data-cq-icon="calendar" class="w-4 h-4 inline-flex" aria-hidden="true"></span>
                 <span>Chore planner</span>
               </button>
             </div>
@@ -282,7 +282,7 @@
             data-cal-subtab="stickers"
             class="cal-subtab-btn py-2.5 px-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition cursor-pointer"
           >
-            ⭐ Stickers
+            <span data-cq-icon="stickers" class="w-3.5 h-3.5 inline-flex align-middle mr-1"></span>Stickers
           </button>
           <button
             id="cal-subtab-chores"
@@ -290,7 +290,7 @@
             data-cal-subtab="chores"
             class="cal-subtab-btn py-2.5 px-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition cursor-pointer"
           >
-            ✅ Chores
+            <span class="inline-flex items-center gap-1.5"><span data-cq-icon="chores" class="w-4 h-4 inline-flex"></span><span>Chores</span></span>
           </button>
         </div>
 
@@ -428,7 +428,7 @@
             type="button"
             class="toon-btn ml-auto bg-[#7b2cbf] hover:bg-[#641fa3] text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer shrink-0"
           >
-            🔮 Epic+ Pull (0)
+            <span data-cq-icon="crystal" class="w-3.5 h-3.5 inline-flex align-middle mr-1"></span>Epic+ Pull (0)
           </button>
         </div>
       </section>
@@ -442,7 +442,7 @@
             data-subtab="record"
             class="progress-subtab-btn py-2.5 px-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition cursor-pointer"
           >
-            ⭐ Sticker Record
+            <span data-cq-icon="stickers" class="w-3.5 h-3.5 inline-flex align-middle mr-1"></span>Sticker Record
           </button>
           <button
             id="subtab-btn-levels"
@@ -450,7 +450,7 @@
             data-subtab="levels"
             class="progress-subtab-btn py-2.5 px-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition cursor-pointer"
           >
-            🏆 Level Progress
+            <span data-cq-icon="trophy" class="w-3.5 h-3.5 inline-flex align-middle mr-1"></span>Level Progress
           </button>
         </div>
 
@@ -529,7 +529,7 @@
             id="page-lock-overlay"
             class="hidden absolute inset-0 bg-[#2b1a0c]/60 backdrop-blur-[2px] flex flex-col items-center justify-center text-center p-4 z-10"
           >
-            <div class="text-3xl mb-1">🔒</div>
+            <div class="flex justify-center mb-1 text-[#7f5539]"><span data-cq-icon="lock" class="w-8 h-8 inline-flex"></span></div>
             <div id="page-lock-title" class="text-sm font-extrabold text-[#fffaf0]">Unlocks at Level 5</div>
             <div id="page-lock-sub" class="text-xs font-semibold text-[#ffe89e] mt-0.5">Illustrated Page</div>
           </div>
@@ -574,6 +574,29 @@
             <div class="text-xs font-semibold text-[#7f5539]">Your chores, XP, calendar, and stickers save automatically in your browser.</div>
           </div>
           <span class="text-xs font-extrabold text-[#2d4f27] bg-[#dff2d8] border border-[#6a994e] px-2.5 py-1 rounded-full">Active ✓</span>
+        </div>
+
+        <div class="rounded-2xl border-2 border-[#c9a97c] bg-[#fffaf0] p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-[#4a2e16]">Sound Effects</div>
+            <div class="text-xs font-semibold text-[#7f5539]">Play gentle tactile pops, sticker peels, level-up chimes, and boss battle SFX.</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="settings-sound-test-btn"
+              type="button"
+              class="toon-btn px-3 py-2 rounded-xl bg-[#f3e5c7] hover:bg-[#e8d2ab] text-[#5c371c] text-xs font-extrabold cursor-pointer"
+            >
+              Test
+            </button>
+            <button
+              id="settings-sound-toggle"
+              type="button"
+              class="toon-btn px-3.5 py-2 rounded-xl bg-[#6a994e] text-white text-xs font-extrabold cursor-pointer"
+            >
+              On
+            </button>
+          </div>
         </div>
 
         <div class="rounded-2xl border-2 border-[#c9a97c] bg-[#fffaf0] p-4 flex flex-wrap items-center justify-between gap-3">
@@ -709,7 +732,7 @@
   </main>
 
   <!-- Static Bottom Navigation Footer + More Drawer -->
-  <div class="fixed bottom-0 inset-x-0 z-30 px-3 pb-3 pointer-events-none">
+  <div class="fixed bottom-0 inset-x-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none">
     <div class="max-w-2xl mx-auto relative pointer-events-auto">
       <!-- Deployable Drawer for Pages, Themes, and Chore Planner -->
       <div
@@ -722,7 +745,7 @@
           data-tab="pages"
           class="tab-btn w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
         >
-          <span>📖</span>
+          <span data-cq-icon="pages" class="w-4 h-4 inline-flex"></span>
           <span>Pages</span>
         </button>
         <button
@@ -731,7 +754,7 @@
           data-tab="themes"
           class="tab-btn w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
         >
-          <span>🎨</span>
+          <span data-cq-icon="themes" class="w-4 h-4 inline-flex"></span>
           <span>Themes</span>
         </button>
         <button
@@ -739,7 +762,7 @@
           type="button"
           class="w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-[#5c371c] hover:bg-[#f5e6c8]/70 transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
         >
-          <span>📋</span>
+          <span data-cq-icon="planner" class="w-4 h-4 inline-flex"></span>
           <span>Chore Planner</span>
         </button>
         <button
@@ -748,7 +771,7 @@
           data-tab="boss"
           class="tab-btn w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
         >
-          <span>⚔️</span>
+          <span data-cq-icon="boss" class="w-4 h-4 inline-flex"></span>
           <span>Boss Battles</span>
         </button>
         <button
@@ -757,7 +780,7 @@
           data-tab="stats"
           class="tab-btn w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
         >
-          <span>📊</span>
+          <span data-cq-icon="stats" class="w-4 h-4 inline-flex"></span>
           <span>Stats</span>
         </button>
         <button
@@ -766,7 +789,7 @@
           data-tab="settings"
           class="tab-btn w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
         >
-          <span>⚙️</span>
+          <span data-cq-icon="settings" class="w-4 h-4 inline-flex"></span>
           <span>Settings</span>
         </button>
       </div>
@@ -790,7 +813,7 @@
           data-tab="calendar"
           class="tab-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center whitespace-nowrap"
         >
-          📅 Calendar
+          <span class="inline-flex items-center gap-1.5"><span data-cq-icon="calendar" class="w-4 h-4 inline-flex"></span><span>Calendar</span></span>
         </button>
         <button
           id="tab-btn-stickers"
@@ -798,7 +821,7 @@
           data-tab="stickers"
           class="tab-btn relative py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center whitespace-nowrap"
         >
-          <span>📈 Progress</span>
+          <span class="inline-flex items-center gap-1.5"><span data-cq-icon="progress" class="w-4 h-4 inline-flex"></span><span>Progress</span></span>
           <span
             id="stickers-waiting-dot"
             class="hidden absolute -top-2.5 -right-1.5 z-20 w-6 h-6 rounded-full bg-[#ffd166] border-2 border-[#4a2e16] text-[#4a2e16] text-xs font-extrabold items-center justify-center leading-none shadow-[0_2px_0_#4a2e16] pointer-events-none"
@@ -810,7 +833,7 @@
           aria-expanded="false"
           class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap"
         >
-          <span>☰</span>
+          <span data-cq-icon="menu" class="w-4 h-4 inline-flex"></span>
           <span>More</span>
         </button>
       </nav>
@@ -832,7 +855,7 @@
       <!-- Step 1: XP Attainment Summary -->
       <div id="wind-down-step-summary" class="space-y-4 pt-1">
         <div class="text-center space-y-1">
-          <div id="wind-down-icon" class="text-3xl leading-none">🌙</div>
+          <div id="wind-down-icon" class="flex justify-center text-[#5e548e]"><span data-cq-icon="moon" class="w-8 h-8 inline-flex"></span></div>
           <h3 id="wind-down-title" class="text-2xl font-bold text-[#4a2e16]">End of Day Summary</h3>
           <p id="wind-down-day-subtitle" class="text-xs font-bold text-[#7f5539]">December 1, 2026</p>
         </div>
@@ -879,7 +902,7 @@
       <!-- Step 2: Unwrap Mystery Stickers -->
       <div id="wind-down-step-unwrap" class="hidden space-y-4 pt-1">
         <div class="text-center space-y-1">
-          <div class="text-3xl leading-none">🎁</div>
+          <div class="flex justify-center text-[#b06d24]"><span data-cq-icon="gift" class="w-8 h-8 inline-flex"></span></div>
           <h3 class="text-2xl font-bold text-[#4a2e16]">Unwrap Your Stickers!</h3>
           <p class="text-xs font-bold text-[#7f5539]">Tap any gift to peel &amp; stick it, or unwrap them all at once!</p>
         </div>
@@ -892,7 +915,7 @@
             type="button"
             class="toon-btn w-full bg-[#ffd166] hover:bg-[#ffc43d] text-[#4a2e16] font-extrabold text-sm py-2.5 px-4 rounded-xl cursor-pointer"
           >
-            ✨ Unwrap and stick all!
+            <span data-cq-icon="sparkle" class="w-4 h-4 inline-flex align-middle mr-1"></span>Unwrap and stick all!
           </button>
           <button
             id="wind-down-close-btn"
@@ -1062,7 +1085,7 @@
       class="hidden fixed inset-0 bg-[#2b1a0c]/75 backdrop-blur-[2px] flex items-center justify-center p-4 z-50"
     >
       <div class="scrapbook-card rounded-3xl p-6 max-w-xs w-full text-center space-y-3">
-        <div class="text-3xl leading-none animate-bounce">⚙️</div>
+        <div class="flex justify-center text-[#7f5539] animate-bounce"><span data-cq-icon="settings" class="w-8 h-8 inline-flex"></span></div>
         <h3 class="text-lg font-bold text-[#4a2e16]">Building Chore Plan...</h3>
         <p id="planner-build-status" class="text-xs font-bold text-[#7f5539]">Updating schedule, calendar &amp; XP...</p>
         <div class="w-full h-3 bg-[#efe0c4] border-2 border-[#6b4226] rounded-full overflow-hidden p-0.5">
@@ -1085,7 +1108,7 @@
       <div class="washi-tape right-6 rotate-2" style="background: rgba(255, 209, 102, 0.85);"></div>
 
       <div class="text-center space-y-1 pt-1">
-        <div class="text-3xl leading-none">🔮</div>
+        <div class="flex justify-center text-[#7b2cbf]"><span data-cq-icon="crystal" class="w-8 h-8 inline-flex"></span></div>
         <h3 id="epic-modal-title" class="text-2xl font-bold text-[#4a2e16]">Epic+ Sticker Pulls</h3>
         <p id="epic-modal-subtitle" class="text-xs font-bold text-[#5a2282]">
           Tap each mystery card to reveal an Epic or Legendary sticker!
@@ -1117,7 +1140,7 @@
       <div class="washi-tape right-6 rotate-2" style="background: rgba(134, 189, 120, 0.85);"></div>
 
       <div class="text-center space-y-1 pt-1">
-        <div class="text-3xl leading-none">🎁</div>
+        <div class="flex justify-center text-[#b06d24]"><span data-cq-icon="gift" class="w-8 h-8 inline-flex"></span></div>
         <h3 id="mystery-modal-title" class="text-2xl font-bold text-[#4a2e16]">Mystery Sticker Pulls</h3>
         <p id="mystery-modal-subtitle" class="text-xs font-bold text-[#7f5539]">
           Tap each gift to reveal and stick it onto your calendar!
@@ -1149,7 +1172,7 @@
       <div class="washi-tape right-6 rotate-2" style="background: rgba(231, 111, 81, 0.85);"></div>
 
       <div class="text-center space-y-1 pt-1">
-        <div id="boss-victory-icon" class="text-4xl leading-none">🏆</div>
+        <div id="boss-victory-icon" class="flex justify-center text-[#b87414]"><span data-cq-icon="trophy" class="w-10 h-10 inline-flex"></span></div>
         <h3 id="boss-victory-title" class="text-2xl font-bold text-[#4a2e16]">Boss Defeated!</h3>
         <p id="boss-victory-subtitle" class="text-xs font-bold text-[#7f5539]"></p>
       </div>
@@ -1181,7 +1204,7 @@
     </div>
   </div>
 
-  <script type="module" src="./js/main.js?v=1.0.4"></script>
+  <script type="module" src="./js/main.js?v=1.0.11"></script>
   <script>
     setTimeout(function () {
       if (window.__cqSplashHandled) return;
