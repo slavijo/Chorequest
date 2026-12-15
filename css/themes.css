@@ -146,29 +146,37 @@ h1, h2, h3, .font-toon {
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 4px 0 var(--ink), 0 10px 22px rgba(0, 0, 0, 0.28);
 }
 
-body[data-theme="halloween"] .theme-bar .tab-btn:not([data-active="true"]) {
+body[data-theme="halloween"] .theme-bar .tab-btn:not([data-active="true"]),
+body[data-theme="halloween"] .theme-bar #footer-drawer-btn:not([data-active="true"]) {
   color: #fde6cc;
 }
-body[data-theme="halloween"] .theme-bar .tab-btn:not([data-active="true"]):hover {
+body[data-theme="halloween"] .theme-bar .tab-btn:not([data-active="true"]):hover,
+body[data-theme="halloween"] .theme-bar #footer-drawer-btn:not([data-active="true"]):hover {
   background-color: rgba(255, 255, 255, 0.1);
 }
-body[data-theme="halloween"] footer.theme-bar {
+body[data-theme="halloween"] footer.theme-bar,
+body[data-theme="halloween"] footer.theme-bar div {
   color: #fde6cc;
 }
 body[data-theme="halloween"] footer.theme-bar strong {
   color: #ffd166;
 }
 
-body[data-theme="bruce"] .theme-bar .tab-btn:not([data-active="true"]) {
+body[data-theme="bruce"] .theme-bar .tab-btn:not([data-active="true"]),
+body[data-theme="bruce"] .theme-bar #footer-drawer-btn:not([data-active="true"]) {
   color: #e2e8f0;
 }
-body[data-theme="bruce"] .theme-bar .tab-btn:not([data-active="true"]):hover {
+body[data-theme="bruce"] .theme-bar .tab-btn:not([data-active="true"]):hover,
+body[data-theme="bruce"] .theme-bar #footer-drawer-btn:not([data-active="true"]):hover {
   background-color: rgba(255, 255, 255, 0.1);
 }
-body[data-theme="bruce"] .theme-bar .tab-btn[data-active="true"] {
+body[data-theme="bruce"] .theme-bar .tab-btn[data-active="true"],
+body[data-theme="bruce"] .theme-bar #footer-drawer-btn[data-active="true"],
+body[data-theme="bruce"] #footer-drawer .tab-btn[data-active="true"] {
   color: #111827;
 }
-body[data-theme="bruce"] footer.theme-bar {
+body[data-theme="bruce"] footer.theme-bar,
+body[data-theme="bruce"] footer.theme-bar div {
   color: #e2e8f0;
 }
 body[data-theme="bruce"] footer.theme-bar strong {
@@ -311,9 +319,9 @@ header.scrapbook-card {
 #sticker-scroll-wrap::-webkit-scrollbar-track,
 #pages-inventory-scroll::-webkit-scrollbar-track,
 #level-progress-scroll::-webkit-scrollbar-track {
-  background: #ebd7b2;
+  background: var(--well-bg);
   border-radius: 999px;
-  border: 2px solid #6b4226;
+  border: 2px solid var(--ink);
 }
 #sticker-scroll-wrap::-webkit-scrollbar-thumb,
 #pages-inventory-scroll::-webkit-scrollbar-thumb,
@@ -579,4 +587,229 @@ button,
 .tab-btn {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+}
+
+/* Keyboard Accessibility Focus Ring */
+:focus-visible {
+  outline: 3px solid var(--tab-active-bg);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Per-Theme Dark Mode Palettes (data-dark="true")
+   ========================================================================== */
+
+body[data-theme="standard"][data-dark="true"] {
+  --desk-base: #1a120b;
+  --card-bg: #231a13;
+  --card-grid: rgba(235, 200, 155, 0.08);
+  --frame-inner: rgba(212, 163, 106, 0.28);
+  --header-banner: linear-gradient(180deg, rgba(212, 163, 106, 0.16) 0%, rgba(35, 26, 19, 0) 100%);
+  --ink: #f7ead7;
+  --ink-muted: #d4bfa4;
+  --border-ink: #0f0a06;
+  --nav-bg: #2b2017;
+  --tab-active-bg: #6a994e;
+  --tab-active-border: #3c5e2b;
+  --note-1-bg: #3b301c;
+  --note-2-bg: #3b241d;
+  --well-bg: #18110c;
+  --tile-bg: #2e231a;
+}
+
+body[data-theme="metal"][data-dark="true"] {
+  --desk-base: #111720;
+  --card-bg: #1a222d;
+  --card-grid: rgba(148, 163, 184, 0.09);
+  --frame-inner: rgba(148, 163, 184, 0.28);
+  --header-banner: linear-gradient(180deg, rgba(74, 111, 165, 0.22) 0%, rgba(26, 34, 45, 0) 100%);
+  --ink: #e6edf6;
+  --ink-muted: #b6c4d6;
+  --border-ink: #090d12;
+  --nav-bg: #202a37;
+  --tab-active-bg: #4a6fa5;
+  --tab-active-border: #2c4a75;
+  --note-1-bg: #212e3f;
+  --note-2-bg: #252c38;
+  --well-bg: #121820;
+  --tile-bg: #232d3b;
+}
+
+body[data-theme="halloween"][data-dark="true"] {
+  --desk-base: #120b07;
+  --card-bg: #1d120d;
+  --card-grid: rgba(244, 162, 97, 0.08);
+  --frame-inner: rgba(232, 93, 4, 0.34);
+  --header-banner: linear-gradient(180deg, rgba(232, 93, 4, 0.2) 0%, rgba(29, 18, 13, 0) 100%);
+  --ink: #fde8d0;
+  --ink-muted: #d6b698;
+  --border-ink: #0a0503;
+  --nav-bg: #24160f;
+  --tab-active-bg: #e85d04;
+  --tab-active-border: #9d3b00;
+  --note-1-bg: #352113;
+  --note-2-bg: #3a1d14;
+  --well-bg: #130b07;
+  --tile-bg: #271811;
+}
+
+body[data-theme="verdant"][data-dark="true"] {
+  --desk-base: #0d1a11;
+  --card-bg: #132318;
+  --card-grid: rgba(134, 239, 172, 0.08);
+  --frame-inner: rgba(82, 183, 136, 0.3);
+  --header-banner: linear-gradient(180deg, rgba(82, 183, 136, 0.18) 0%, rgba(19, 35, 24, 0) 100%);
+  --ink: #e4f5e8;
+  --ink-muted: #a8d4b5;
+  --border-ink: #07100a;
+  --nav-bg: #182b1e;
+  --tab-active-bg: #2d6a4f;
+  --tab-active-border: #1b4332;
+  --note-1-bg: #1b3322;
+  --note-2-bg: #1c3128;
+  --well-bg: #0c1710;
+  --tile-bg: #1a2f21;
+}
+
+body[data-theme="fuji"][data-dark="true"] {
+  --desk-base: #150c22;
+  --card-bg: #1f142e;
+  --card-grid: rgba(216, 180, 254, 0.08);
+  --frame-inner: rgba(157, 78, 221, 0.32);
+  --header-banner: linear-gradient(180deg, rgba(157, 78, 221, 0.2) 0%, rgba(31, 20, 46, 0) 100%);
+  --ink: #f3ebff;
+  --ink-muted: #cbbbe6;
+  --border-ink: #0b0612;
+  --nav-bg: #261938;
+  --tab-active-bg: #7b2cbf;
+  --tab-active-border: #4a148c;
+  --note-1-bg: #312540;
+  --note-2-bg: #2d1d42;
+  --well-bg: #140c1f;
+  --tile-bg: #281b3b;
+}
+
+body[data-theme="bruce"][data-dark="true"] {
+  --desk-base: #090c12;
+  --card-bg: #131822;
+  --card-grid: rgba(234, 179, 8, 0.07);
+  --frame-inner: rgba(234, 179, 8, 0.25);
+  --header-banner: linear-gradient(180deg, rgba(234, 179, 8, 0.16) 0%, rgba(19, 24, 34, 0) 100%);
+  --ink: #e8eef7;
+  --ink-muted: #b8c4d8;
+  --border-ink: #05070a;
+  --nav-bg: #18202c;
+  --tab-active-bg: #eab308;
+  --tab-active-border: #854d0e;
+  --note-1-bg: #2a2617;
+  --note-2-bg: #1e2636;
+  --well-bg: #0c1017;
+  --tile-bg: #1b2230;
+}
+
+body[data-dark="true"] {
+  background-image:
+    linear-gradient(rgba(8, 6, 4, 0.5), rgba(8, 6, 4, 0.56)),
+    var(--desk-image),
+    var(--desk-pattern),
+    var(--desk-grad);
+  background-size: cover, cover, auto, cover;
+  background-position: center, center top, center, center;
+  background-attachment: fixed, fixed, scroll, fixed;
+}
+
+body[data-dark="true"] .scrapbook-card {
+  border-color: var(--border-ink, #0b0806);
+  box-shadow:
+    inset 0 0 0 2px var(--frame-inner),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    4px 6px 0 rgba(0, 0, 0, 0.62),
+    0 14px 28px rgba(0, 0, 0, 0.45);
+}
+
+body[data-dark="true"] .theme-bar {
+  border-color: var(--border-ink, #0b0806);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 4px 0 rgba(0, 0, 0, 0.65),
+    0 12px 24px rgba(0, 0, 0, 0.45);
+}
+
+body[data-dark="true"] .theme-bar .tab-btn:not([data-active="true"]),
+body[data-dark="true"] .theme-bar #footer-drawer-btn:not([data-active="true"]),
+body[data-dark="true"] footer.theme-bar,
+body[data-dark="true"] footer.theme-bar div {
+  color: var(--ink);
+}
+
+body[data-dark="true"] .theme-bar .tab-btn:not([data-active="true"]):hover,
+body[data-dark="true"] .theme-bar #footer-drawer-btn:not([data-active="true"]):hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+body[data-dark="true"] .toon-btn {
+  border-color: var(--border-ink, #0b0806);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 0 rgba(0, 0, 0, 0.55);
+}
+
+body[data-dark="true"] .spiral-ring {
+  border-color: var(--border-ink, #0b0806);
+  background: linear-gradient(90deg, #64748b 0%, #475569 55%, #1e293b 100%);
+  box-shadow: 1px 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+body[data-dark="true"] .sticky-note-yellow,
+body[data-dark="true"] .sticky-note-coral {
+  border-color: var(--border-ink, #0b0806);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 4px 5px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* Neutral surface & ink overrides for dark mode (preserves pastel status/rarity badges) */
+body[data-dark="true"] .bg-white,
+body[data-dark="true"] .bg-\[\#fffaf0\],
+body[data-dark="true"] .bg-\[\#fff5e0\],
+body[data-dark="true"] .bg-\[\#fff4dc\],
+body[data-dark="true"] .bg-\[\#fff3d6\],
+body[data-dark="true"] .bg-\[\#fff5d6\],
+body[data-dark="true"] .bg-\[\#fff1c9\],
+body[data-dark="true"] .bg-\[\#faf6ec\],
+body[data-dark="true"] .bg-\[\#faebd7\],
+body[data-dark="true"] .bg-\[\#f7ecd5\] {
+  background-color: var(--tile-bg);
+}
+
+body[data-dark="true"] .bg-\[\#efe0c4\],
+body[data-dark="true"] .bg-\[\#f3e5c7\],
+body[data-dark="true"] .bg-\[\#f3e5c7\]\/65,
+body[data-dark="true"] .bg-\[\#e8d2ab\] {
+  background-color: var(--well-bg);
+}
+
+body[data-dark="true"] .text-\[\#4a2e16\],
+body[data-dark="true"] .text-\[\#5c371c\],
+body[data-dark="true"] .text-\[\#6b4226\] {
+  color: var(--ink);
+}
+
+body[data-dark="true"] .text-\[\#7f5539\],
+body[data-dark="true"] .text-\[\#8c5a32\],
+body[data-dark="true"] .text-\[\#785233\],
+body[data-dark="true"] .text-\[\#8c6d4e\] {
+  color: var(--ink-muted);
+}
+
+body[data-dark="true"] .border-\[\#c9a97c\],
+body[data-dark="true"] .border-\[\#b08968\],
+body[data-dark="true"] .border-\[\#8c5a32\],
+body[data-dark="true"] .border-\[\#6b4226\],
+body[data-dark="true"] .border-\[\#4a2e16\],
+body[data-dark="true"] .border-\[\#d8be92\] {
+  border-color: var(--frame-inner);
+}
+
+/* Keep Bruce active yellow tab high-contrast in dark mode too */
+body[data-theme="bruce"][data-dark="true"] .theme-bar .tab-btn[data-active="true"],
+body[data-theme="bruce"][data-dark="true"] .theme-bar #footer-drawer-btn[data-active="true"],
+body[data-theme="bruce"][data-dark="true"] #footer-drawer .tab-btn[data-active="true"] {
+  color: #111827;
 }
