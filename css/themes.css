@@ -1,9 +1,17 @@
+/* ==========================================================================
+   Step 3: Thematic Windows, Textured Desks & Tactile Game GUI
+   ========================================================================== */
+
 :root,
 body[data-theme="standard"] {
   --desk-base: #c28e5c;
-  --desk-grad: linear-gradient(135deg, #cf9d6c 0%, #b77f4d 100%);
+  --desk-image: url("../assets/themes/bg_standard.jpg");
+  --desk-grad: radial-gradient(circle at 50% 0%, rgba(255, 240, 210, 0.22), transparent 60%), linear-gradient(135deg, #cf9d6c 0%, #b57c49 100%);
+  --desk-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M0 20h80M0 60h80' stroke='%235a3312' stroke-opacity='0.07' stroke-width='1.5' stroke-dasharray='6 6'/%3E%3Ccircle cx='20' cy='40' r='2' fill='%23fff6e5' fill-opacity='0.14'/%3E%3Ccircle cx='60' cy='10' r='1.5' fill='%235a3312' fill-opacity='0.08'/%3E%3C/svg%3E");
   --card-bg: #fff9ec;
   --card-grid: rgba(180, 145, 95, 0.14);
+  --frame-inner: rgba(212, 163, 106, 0.45);
+  --header-banner: linear-gradient(180deg, rgba(244, 185, 98, 0.26) 0%, rgba(255, 249, 236, 0) 100%);
   --ink: #4a2e16;
   --ink-muted: #7f5539;
   --nav-bg: #e5c99b;
@@ -16,10 +24,14 @@ body[data-theme="standard"] {
 }
 
 body[data-theme="metal"] {
-  --desk-base: #3f4a56;
-  --desk-grad: linear-gradient(135deg, #52606d 0%, #323f4b 100%);
+  --desk-image: url("../assets/themes/bg_metal.jpg");
+  --desk-base: #3a4552;
+  --desk-grad: radial-gradient(circle at 50% 0%, rgba(203, 213, 225, 0.18), transparent 60%), linear-gradient(135deg, #4b5968 0%, #2d3743 100%);
+  --desk-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M0 0h64v64H0z' fill='none' stroke='%23cbd5e1' stroke-opacity='0.07' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='1.8' fill='%23e2e8f0' fill-opacity='0.18'/%3E%3Ccircle cx='56' cy='56' r='1.8' fill='%230f172a' fill-opacity='0.22'/%3E%3C/svg%3E");
   --card-bg: #edf2f7;
   --card-grid: rgba(100, 116, 139, 0.16);
+  --frame-inner: rgba(148, 163, 184, 0.55);
+  --header-banner: linear-gradient(180deg, rgba(74, 111, 165, 0.22) 0%, rgba(237, 242, 247, 0) 100%);
   --ink: #1e293b;
   --ink-muted: #475569;
   --nav-bg: #cbd5e1;
@@ -32,10 +44,14 @@ body[data-theme="metal"] {
 }
 
 body[data-theme="halloween"] {
+  --desk-image: url("../assets/themes/bg_halloween.jpg");
   --desk-base: #1a110d;
-  --desk-grad: linear-gradient(135deg, #2b1a12 0%, #140c08 100%);
+  --desk-grad: radial-gradient(circle at 50% 0%, rgba(232, 93, 4, 0.22), transparent 55%), linear-gradient(135deg, #2b1a12 0%, #140c08 100%);
+  --desk-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpath d='M18 14l1.5 3.5 3.5 1.5-3.5 1.5L18 24l-1.5-3.5L13 19l3.5-1.5z' fill='%23ffb703' fill-opacity='0.11'/%3E%3Ccircle cx='54' cy='50' r='2' fill='%23fb8500' fill-opacity='0.1'/%3E%3C/svg%3E");
   --card-bg: #f6e3cc;
   --card-grid: rgba(120, 53, 15, 0.12);
+  --frame-inner: rgba(232, 93, 4, 0.32);
+  --header-banner: linear-gradient(180deg, rgba(232, 93, 4, 0.22) 0%, rgba(246, 227, 204, 0) 100%);
   --ink: #24130a;
   --ink-muted: #6e3b1b;
   --nav-bg: #3b2316;
@@ -48,10 +64,14 @@ body[data-theme="halloween"] {
 }
 
 body[data-theme="bruce"] {
+  --desk-image: url("../assets/themes/bg_bruce.jpg");
   --desk-base: #111317;
-  --desk-grad: linear-gradient(135deg, #1b212c 0%, #0d1016 100%);
+  --desk-grad: radial-gradient(circle at 50% 0%, rgba(234, 179, 8, 0.14), transparent 55%), linear-gradient(135deg, #1b212c 0%, #0d1016 100%);
+  --desk-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 0L48 24 24 48 0 24z' fill='none' stroke='%23eab308' stroke-opacity='0.06' stroke-width='1'/%3E%3C/svg%3E");
   --card-bg: #e5e8ed;
   --card-grid: rgba(30, 41, 59, 0.12);
+  --frame-inner: rgba(100, 116, 139, 0.45);
+  --header-banner: linear-gradient(180deg, rgba(234, 179, 8, 0.22) 0%, rgba(229, 232, 237, 0) 100%);
   --ink: #111827;
   --ink-muted: #334155;
   --nav-bg: #1e293b;
@@ -64,10 +84,14 @@ body[data-theme="bruce"] {
 }
 
 body[data-theme="verdant"] {
+  --desk-image: url("../assets/themes/bg_verdant.jpg");
   --desk-base: #1d3321;
-  --desk-grad: linear-gradient(135deg, #2d4a32 0%, #16291a 100%);
+  --desk-grad: radial-gradient(circle at 50% 0%, rgba(167, 243, 208, 0.16), transparent 58%), linear-gradient(135deg, #2d4a32 0%, #16291a 100%);
+  --desk-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cpath d='M16 26c0-8 7-14 14-14 0 8-6 14-14 14zm26 24c8 0 14-6 14-14-8 0-14 6-14 14z' fill='%23b7e4c7' fill-opacity='0.09'/%3E%3C/svg%3E");
   --card-bg: #ebf5eb;
   --card-grid: rgba(45, 106, 79, 0.14);
+  --frame-inner: rgba(82, 183, 136, 0.42);
+  --header-banner: linear-gradient(180deg, rgba(82, 183, 136, 0.24) 0%, rgba(235, 245, 235, 0) 100%);
   --ink: #14331b;
   --ink-muted: #2d5a37;
   --nav-bg: #a3c9a8;
@@ -80,10 +104,14 @@ body[data-theme="verdant"] {
 }
 
 body[data-theme="fuji"] {
+  --desk-image: url("../assets/themes/bg_fuji.jpg");
   --desk-base: #2a1842;
-  --desk-grad: linear-gradient(135deg, #3c2459 0%, #201233 100%);
+  --desk-grad: radial-gradient(circle at 50% 0%, rgba(216, 180, 254, 0.2), transparent 58%), linear-gradient(135deg, #3c2459 0%, #201233 100%);
+  --desk-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Ccircle cx='18' cy='22' r='3' fill='%23f3e8ff' fill-opacity='0.11'/%3E%3Ccircle cx='56' cy='52' r='2.4' fill='%23fde68a' fill-opacity='0.12'/%3E%3Cpath d='M0 68l22-18 18 14 16-12 20 16' fill='none' stroke='%23e9d5ff' stroke-opacity='0.07' stroke-width='1.5'/%3E%3C/svg%3E");
   --card-bg: #ffffff;
   --card-grid: rgba(123, 44, 191, 0.08);
+  --frame-inner: rgba(157, 78, 221, 0.34);
+  --header-banner: linear-gradient(180deg, rgba(157, 78, 221, 0.18) 0%, rgba(255, 255, 255, 0) 100%);
   --ink: #2d1b4e;
   --ink-muted: #5b437a;
   --nav-bg: #e2e4ea;
@@ -99,21 +127,12 @@ body {
   font-family: 'Nunito', 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--desk-base);
   background-image:
-    repeating-linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.08) 0px,
-      rgba(0, 0, 0, 0.08) 2px,
-      transparent 2px,
-      transparent 110px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.05) 0px,
-      rgba(255, 255, 255, 0.05) 1px,
-      transparent 1px,
-      transparent 26px
-    ),
+    var(--desk-image),
+    var(--desk-pattern),
     var(--desk-grad);
+  background-size: cover, auto, cover;
+  background-position: center top, center, center;
+  background-attachment: fixed, scroll, fixed;
   color: var(--ink);
   transition: background-color 0.25s ease;
 }
@@ -124,6 +143,7 @@ h1, h2, h3, .font-toon {
 
 .theme-bar {
   background-color: var(--nav-bg);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 4px 0 var(--ink), 0 10px 22px rgba(0, 0, 0, 0.28);
 }
 
 body[data-theme="halloween"] .theme-bar .tab-btn:not([data-active="true"]) {
@@ -155,7 +175,7 @@ body[data-theme="bruce"] footer.theme-bar strong {
   color: #facc15;
 }
 
-/* Tattered cartoon scrapbook page with deckle/jagged paper edges */
+/* Framed storybook window cards with stitched inner bezel & thematic header wash */
 .scrapbook-card {
   position: relative;
   background-color: var(--card-bg);
@@ -164,7 +184,20 @@ body[data-theme="bruce"] footer.theme-bar strong {
     linear-gradient(90deg, rgba(176, 137, 104, 0.10) 1px, transparent 1px);
   background-size: 22px 22px;
   border: 3px solid var(--ink);
-  box-shadow: 4px 6px 0 var(--ink), 0 12px 22px rgba(42, 24, 10, 0.25);
+  box-shadow:
+    inset 0 0 0 2px var(--frame-inner),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    4px 6px 0 var(--ink),
+    0 12px 24px rgba(20, 12, 6, 0.26);
+}
+
+header.scrapbook-card {
+  background-image:
+    var(--header-banner),
+    linear-gradient(var(--card-grid) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(176, 137, 104, 0.10) 1px, transparent 1px);
+  background-size: 100% 92px, 22px 22px, 22px 22px;
+  background-repeat: no-repeat, repeat, repeat;
 }
 
 /* Jagged torn paper top & bottom accent strips */
@@ -202,7 +235,7 @@ body[data-theme="bruce"] footer.theme-bar strong {
   box-shadow: 1px 2px 0 rgba(74, 46, 22, 0.35);
 }
 
-/* Cardstock sticky notes with slight organic tilt */
+/* Cardstock sticky notes with slight organic tilt & inner highlight */
 .sticky-note-yellow {
   background-color: var(--note-1-bg);
   background-image: repeating-linear-gradient(
@@ -211,7 +244,7 @@ body[data-theme="bruce"] footer.theme-bar strong {
     rgba(176, 137, 104, 0.2) 24px
   );
   border: 3px solid var(--ink);
-  box-shadow: 4px 5px 0 var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 4px 5px 0 var(--ink);
   transform: rotate(-0.5deg);
 }
 
@@ -223,25 +256,25 @@ body[data-theme="bruce"] footer.theme-bar strong {
     rgba(140, 47, 27, 0.14) 24px
   );
   border: 3px solid var(--ink);
-  box-shadow: 4px 5px 0 var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 4px 5px 0 var(--ink);
   transform: rotate(0.5deg);
 }
 
-/* Chunky toon buttons */
+/* Chunky toon buttons with tactile specular gloss */
 .toon-btn {
   border: 2.5px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 3px 0 var(--ink);
   transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
 }
 
 .toon-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.42), 0 4px 0 var(--ink);
 }
 
 .toon-btn:active:not(:disabled) {
   transform: translateY(2px) scale(0.97);
-  box-shadow: 0 1px 0 var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 0 var(--ink);
 }
 
 /* Masking / washi tape with jagged ends */
@@ -533,4 +566,17 @@ input, select, textarea {
   .boss-dmg-pop {
     animation: none !important;
   }
+}
+
+/* Mobile Touch & Safe-Area Polish */
+html, body {
+  overscroll-behavior-y: contain;
+}
+
+button,
+[role="button"],
+.toon-btn,
+.tab-btn {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
