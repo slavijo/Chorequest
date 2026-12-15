@@ -39,6 +39,7 @@ import {
   formatDateKey,
 } from '../state.js';
 import { render, triggerAnimation, switchTab } from './render.js';
+import { playBossHit, playBossVictory } from '../sfx.js';
 
 let setupStep = 1;
 let setupCalendarMonth = null;
