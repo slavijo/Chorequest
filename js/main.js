@@ -52,6 +52,8 @@ import { closeBossVictoryModal } from './ui/boss.js';
 import {
   renderDebugMenu,
   renderSoundToggle,
+  renderDarkModeToggle,
+  applyTheme,
   openMorningRecapIfPending,
   openWindDownSplash,
   showWindDownUnwrapStep,
@@ -313,6 +315,15 @@ dom.debugSaverBtn.addEventListener('click', () => {
 dom.nextDayBtn.addEventListener('click', simulateNextDay);
 dom.resetBtn.addEventListener('click', resetApp);
 dom.settingsResetBtn.addEventListener('click', resetApp);
+const handleDarkModeToggle = () => {
+  state.darkMode = !state.darkMode;
+  saveState();
+  applyTheme();
+  renderDarkModeToggle();
+  playUiClick();
+};
+if (dom.settingsDarkToggle) dom.settingsDarkToggle.addEventListener('click', handleDarkModeToggle);
+if (dom.themesDarkToggle) dom.themesDarkToggle.addEventListener('click', handleDarkModeToggle);
 if (dom.settingsSoundToggle) {
   dom.settingsSoundToggle.addEventListener('click', () => {
     state.soundEnabled = state.soundEnabled === false;
@@ -394,4 +405,31 @@ try {
   console.error('Startup render error:', err);
 } finally {
   initStartupSplash();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (dom.bossVictoryModal && !dom.bossVictoryModal.classList.contains('hidden')) {
+    closeBossVictoryModal();
+  } else if (dom.epicPullModal && !dom.epicPullModal.classList.contains('hidden')) {
+    closeEpicPullModal();
+  } else if (dom.mysteryPullModal && !dom.mysteryPullModal.classList.contains('hidden')) {
+    closeMysteryPullModal();
+  } else if (dom.windDownModal && !dom.windDownModal.classList.contains('hidden')) {
+    closeWindDownAndAdvanceDay();
+  } else if (state.menuOpen || footerDrawerOpen) {
+    state.menuOpen = false;
+    setFooterDrawerOpen(false);
+    renderMenu();
+    renderFooterDrawer();
+  }
+});
+
+if (dom.startupSplash) {
+  dom.startupSplash.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      dom.startupSplash.click();
+    }
+  });
 }

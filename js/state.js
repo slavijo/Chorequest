@@ -52,7 +52,8 @@ export function createInitialState() {
   return {
     activeTab: 'chores',
     progressSubtab: 'record', // 'record' | 'levels'
-    theme: 'standard', // 'standard' | 'metal' | 'halloween'
+    theme: 'standard',
+    darkMode: false,
     calendarSubtab: 'stickers', // 'stickers' | 'chores'
     calendarView: 'weekly', // 'weekly' | 'monthly' | 'daily'
     menuOpen: false,
@@ -182,6 +183,7 @@ export function normalizeLoadedState(parsed) {
       bossEveDismissedForId: parsed.bossEveDismissedForId || null,
       tdBestWave: Number(parsed.tdBestWave) || 0,
       tdTotalKills: Number(parsed.tdTotalKills) || 0,
+      darkMode: Boolean(parsed.darkMode),
       soundEnabled: parsed.soundEnabled !== false,
       menuOpen: false
     };

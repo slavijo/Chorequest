@@ -264,7 +264,7 @@ export function renderWeekdayPills(selectedDays, onToggle) {
     b.className = `px-2 py-1 rounded-lg text-[10px] font-extrabold border transition cursor-pointer ${
       active
         ? 'bg-[#f4a261] text-[#4a2e16] border-[#8c5a32]'
-        : 'bg-white text-[#9c7858] border-[#d8be92] hover:bg-[#fff4dc]'
+        : 'bg-white text-[#785233] border-[#d8be92] hover:bg-[#fff4dc]'
     }`;
     b.addEventListener('click', () => onToggle(idx));
     wrap.appendChild(b);

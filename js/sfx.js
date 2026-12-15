@@ -166,3 +166,17 @@ export function playUiClick() {
   noiseBurst(ctx, 0, 0.025, 2400, 'bandpass', 0.025, 1600);
   tone(ctx, 520, 0, 0.045, 'sine', 0.045, 360, 0.005);
 }
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  const unlockAudio = () => {
+    if (!state || state.soundEnabled === false) return;
+    const ctx = getCtx();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    document.removeEventListener('pointerdown', unlockAudio);
+    document.removeEventListener('keydown', unlockAudio);
+  };
+  document.addEventListener('pointerdown', unlockAudio, { passive: true });
+  document.addEventListener('keydown', unlockAudio, { passive: true });
+}
