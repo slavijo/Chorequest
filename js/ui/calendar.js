@@ -117,7 +117,7 @@ export function buildDayCell(dateKey, cellHeightClass, weekdayShort = '') {
     const wd = document.createElement('span');
     wd.textContent = weekdayShort;
     wd.className = `text-[10px] font-bold uppercase leading-none ${
-      isToday ? 'text-[#8c4a08]' : isStreakSaved ? 'text-[#1d4e7a]' : isChoreSubtab && isAllChoresDone ? 'text-[#3c6e31]' : 'text-[#9c7858]'
+      isToday ? 'text-[#8c4a08]' : isStreakSaved ? 'text-[#1d4e7a]' : isChoreSubtab && isAllChoresDone ? 'text-[#3c6e31]' : 'text-[#785233]'
     }`;
     topRow.appendChild(wd);
   }
@@ -137,7 +137,7 @@ export function buildDayCell(dateKey, cellHeightClass, weekdayShort = '') {
 
         const mark = document.createElement('span');
         mark.className = `shrink-0 font-extrabold ${
-          isFuture ? 'text-[#9c7858]' : item.done ? 'text-[#3c6e31]' : 'text-[#b08968]'
+          isFuture ? 'text-[#785233]' : item.done ? 'text-[#3c6e31]' : 'text-[#b08968]'
         }`;
         mark.textContent = isFuture ? '•' : item.done ? '✓' : '○';
 
@@ -162,7 +162,7 @@ export function buildDayCell(dateKey, cellHeightClass, weekdayShort = '') {
         stackWrap.appendChild(moreRow);
       } else if (items.length === 0) {
         const noneRow = document.createElement('div');
-        noneRow.className = 'text-[10px] font-semibold text-[#9c7858] text-center';
+        noneRow.className = 'text-[10px] font-semibold text-[#785233] text-center';
         noneRow.textContent = 'No chores';
         stackWrap.appendChild(noneRow);
       }

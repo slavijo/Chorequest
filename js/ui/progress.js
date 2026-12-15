@@ -114,7 +114,7 @@ export function renderStickerRecord() {
   dom.stickAllBtn.className =
     pendingCount > 0
       ? 'toon-btn bg-[#ffd166] hover:bg-[#ffc43d] text-[#4a2e16] font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer shrink-0'
-      : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 border-[#c9a97c] bg-[#f3e5c7] text-[#9c7858] opacity-65 cursor-default shrink-0';
+      : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 border-[#c9a97c] bg-[#f3e5c7] text-[#785233] opacity-65 cursor-default shrink-0';
 
   dom.epicPullBtn.innerHTML = `${svgIcon('crystal', 'w-3.5 h-3.5', 'mr-1')}Epic+ Pull (${pullsLeft})`;
   dom.epicPullBtn.disabled = pullsLeft === 0;

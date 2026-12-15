@@ -50,6 +50,7 @@ export function applyTheme() {
     state.theme = 'standard';
   }
   document.body.dataset.theme = state.theme;
+  document.body.dataset.dark = state.darkMode ? 'true' : 'false';
 }
 
 export function renderStats() {
@@ -82,7 +83,7 @@ export function renderStats() {
     lbl.className = 'text-[11px] font-extrabold text-[#7f5539]';
     lbl.textContent = st.label;
     const sub = document.createElement('div');
-    sub.className = 'text-[10px] font-semibold text-[#9c7858]';
+    sub.className = 'text-[10px] font-semibold text-[#785233]';
     sub.textContent = st.sub;
     card.appendChild(ic);
     card.appendChild(val);
@@ -90,6 +91,32 @@ export function renderStats() {
     card.appendChild(sub);
     dom.statsGrid.appendChild(card);
   });
+}
+
+export function renderDarkModeToggle() {
+  const enabled = Boolean(state.darkMode);
+  if (dom.settingsDarkToggle) {
+    if (enabled) {
+      dom.settingsDarkToggle.textContent = 'On';
+      dom.settingsDarkToggle.className =
+        'toon-btn px-3.5 py-2 rounded-xl bg-[#6a994e] hover:bg-[#588157] text-white text-xs font-extrabold cursor-pointer';
+    } else {
+      dom.settingsDarkToggle.textContent = 'Off';
+      dom.settingsDarkToggle.className =
+        'toon-btn px-3.5 py-2 rounded-xl bg-[#f3e5c7] hover:bg-[#e8d2ab] text-[#5c371c] text-xs font-extrabold cursor-pointer';
+    }
+  }
+  if (dom.themesDarkToggle) {
+    if (enabled) {
+      dom.themesDarkToggle.textContent = '🌙 Dark: On';
+      dom.themesDarkToggle.className =
+        'toon-btn px-3.5 py-2 rounded-xl bg-[#6a994e] hover:bg-[#588157] text-white text-xs font-extrabold cursor-pointer';
+    } else {
+      dom.themesDarkToggle.textContent = '☀️ Dark: Off';
+      dom.themesDarkToggle.className =
+        'toon-btn px-3.5 py-2 rounded-xl bg-[#f3e5c7] hover:bg-[#e8d2ab] text-[#5c371c] text-xs font-extrabold cursor-pointer';
+    }
+  }
 }
 
 export function renderSoundToggle() {
@@ -296,7 +323,7 @@ function presentSummarySplash({
     lSpan.textContent = label;
     const vSpan = document.createElement('span');
     vSpan.textContent = val;
-    vSpan.className = val === '0 XP' ? 'text-[#9c7858]' : 'text-[#3c6e31]';
+    vSpan.className = val === '0 XP' ? 'text-[#785233]' : 'text-[#3c6e31]';
     row.appendChild(lSpan);
     row.appendChild(vSpan);
     dom.windDownBreakdown.appendChild(row);
@@ -559,7 +586,7 @@ export function showWindDownUnwrapStep() {
     label.className = 'text-xs font-extrabold text-[#7f5539]';
     label.textContent = 'Mystery Sticker';
     const hint = document.createElement('div');
-    hint.className = 'text-[10px] font-bold text-[#9c7858] mt-0.5';
+    hint.className = 'text-[10px] font-bold text-[#785233] mt-0.5';
     hint.textContent = 'Tap to peel';
     card.appendChild(gift);
     card.appendChild(label);

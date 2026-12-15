@@ -12,7 +12,7 @@ import { renderHeaderAndChores, renderMenu, renderTurboChallenge } from './chore
 import { renderCalendar } from './calendar.js';
 import { renderProgressSubtabs, renderStickerRecord, renderLevelProgress } from './progress.js';
 import { renderPages, clearSelectedInventorySticker } from './pages.js';
-import { applyTheme, renderThemes, renderStats, renderDebugMenu, renderSoundToggle } from './modals.js';
+import { applyTheme, renderThemes, renderStats, renderDebugMenu, renderSoundToggle, renderDarkModeToggle } from './modals.js';
 import { playUiClick } from '../sfx.js';
 import { renderBoss } from './boss.js';
 
@@ -112,6 +112,7 @@ export function render() {
   renderActiveTabPanel();
   renderDebugMenu();
   renderSoundToggle();
+  renderDarkModeToggle();
 }
 
 export function renderFooterDrawer() {
