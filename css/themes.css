@@ -766,6 +766,7 @@ body[data-dark="true"] .sticky-note-coral {
 
 /* Neutral surface & ink overrides for dark mode (preserves pastel status/rarity badges) */
 body[data-dark="true"] .bg-white,
+body[data-dark="true"] .bg-\[\#fffdf7\],
 body[data-dark="true"] .bg-\[\#fffaf0\],
 body[data-dark="true"] .bg-\[\#fff5e0\],
 body[data-dark="true"] .bg-\[\#fff4dc\],
@@ -774,15 +775,40 @@ body[data-dark="true"] .bg-\[\#fff5d6\],
 body[data-dark="true"] .bg-\[\#fff1c9\],
 body[data-dark="true"] .bg-\[\#faf6ec\],
 body[data-dark="true"] .bg-\[\#faebd7\],
-body[data-dark="true"] .bg-\[\#f7ecd5\] {
+body[data-dark="true"] .bg-\[\#f7ecd5\],
+body[data-dark="true"] .hover\:bg-\[\#fffaf0\]:hover,
+body[data-dark="true"] .hover\:bg-\[\#fff3d6\]:hover {
   background-color: var(--tile-bg);
 }
 
 body[data-dark="true"] .bg-\[\#efe0c4\],
 body[data-dark="true"] .bg-\[\#f3e5c7\],
 body[data-dark="true"] .bg-\[\#f3e5c7\]\/65,
-body[data-dark="true"] .bg-\[\#e8d2ab\] {
+body[data-dark="true"] .bg-\[\#f5ebd6\],
+body[data-dark="true"] .bg-\[\#f5e6c8\],
+body[data-dark="true"] .bg-\[\#e8d2ab\],
+body[data-dark="true"] .hover\:bg-\[\#ffe8b8\]:hover,
+body[data-dark="true"] .hover\:bg-\[\#fff2d6\]:hover,
+body[data-dark="true"] .hover\:bg-\[\#ead4aa\]:hover,
+body[data-dark="true"] .hover\:bg-\[\#e8d2ab\]:hover,
+body[data-dark="true"] .hover\:bg-\[\#f5e6c8\]\/70:hover,
+body[data-dark="true"] .hover\:bg-\[\#f5e6c8\]\/60:hover {
   background-color: var(--well-bg);
+}
+
+/* Keep dark ink on bright yellow/orange/gold/pastel buttons & badges in dark mode */
+body[data-dark="true"] .bg-\[\#ffd166\],
+body[data-dark="true"] .bg-\[\#ffe89e\],
+body[data-dark="true"] .bg-\[\#f4a261\],
+body[data-dark="true"] .bg-\[\#ffe4a0\],
+body[data-dark="true"] .bg-\[\#efe6d5\],
+body[data-dark="true"] .bg-\[\#fff1b8\],
+body[data-dark="true"] .bg-\[\#fff2b8\] {
+  color: #4a2e16;
+}
+
+body[data-dark="true"] .hover\:text-\[\#3c6e31\]:hover {
+  color: #86efac;
 }
 
 body[data-dark="true"] .text-\[\#4a2e16\],
@@ -794,7 +820,8 @@ body[data-dark="true"] .text-\[\#6b4226\] {
 body[data-dark="true"] .text-\[\#7f5539\],
 body[data-dark="true"] .text-\[\#8c5a32\],
 body[data-dark="true"] .text-\[\#785233\],
-body[data-dark="true"] .text-\[\#8c6d4e\] {
+body[data-dark="true"] .text-\[\#8c6d4e\],
+body[data-dark="true"] .text-\[\#bfa786\] {
   color: var(--ink-muted);
 }
 
