@@ -62,6 +62,7 @@ export function createInitialState() {
     windDownDoneToday: false,
     pendingMorningRecap: null,
     showDebugMenu: false,
+    soundEnabled: true,
     completedChoreDates: [],
     streakSavedDates: [],
     vacationDates: [],
@@ -181,6 +182,7 @@ export function normalizeLoadedState(parsed) {
       bossEveDismissedForId: parsed.bossEveDismissedForId || null,
       tdBestWave: Number(parsed.tdBestWave) || 0,
       tdTotalKills: Number(parsed.tdTotalKills) || 0,
+      soundEnabled: parsed.soundEnabled !== false,
       menuOpen: false
     };
 }

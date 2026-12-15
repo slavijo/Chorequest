@@ -1,5 +1,7 @@
 import { PAGES_CONFIG, getXpForNextLevel, getTitleForLevel } from './catalogs.js';
 import { dom } from './dom.js';
+import { hydrateStaticIcons } from './ui/icons.js';
+import { playUiClick, playStickerPeel } from './sfx.js';
 import {
   state,
   saveState,
@@ -49,6 +51,7 @@ import {
 import { closeBossVictoryModal } from './ui/boss.js';
 import {
   renderDebugMenu,
+  renderSoundToggle,
   openMorningRecapIfPending,
   openWindDownSplash,
   showWindDownUnwrapStep,
@@ -310,6 +313,19 @@ dom.debugSaverBtn.addEventListener('click', () => {
 dom.nextDayBtn.addEventListener('click', simulateNextDay);
 dom.resetBtn.addEventListener('click', resetApp);
 dom.settingsResetBtn.addEventListener('click', resetApp);
+if (dom.settingsSoundToggle) {
+  dom.settingsSoundToggle.addEventListener('click', () => {
+    state.soundEnabled = state.soundEnabled === false;
+    saveState();
+    renderSoundToggle();
+    if (state.soundEnabled) playUiClick();
+  });
+}
+if (dom.settingsSoundTestBtn) {
+  dom.settingsSoundTestBtn.addEventListener('click', () => {
+    playStickerPeel();
+  });
+}
 dom.settingsDebugToggle.addEventListener('click', () => {
   state.showDebugMenu = !state.showDebugMenu;
   saveState();
@@ -370,6 +386,7 @@ function initStartupSplash() {
 
 // Sync date after all state variables are initialized, restore any running timer, then render
 try {
+  hydrateStaticIcons();
   syncToRealDate();
   restoreTurboTimerIfRunning();
   render();

@@ -135,6 +135,8 @@ export const dom = {
   settingsImportInput: document.getElementById('settings-import-input'),
   settingsSaveStatus: document.getElementById('settings-save-status'),
   settingsResetBtn: document.getElementById('settings-reset-btn'),
+  settingsSoundToggle: document.getElementById('settings-sound-toggle'),
+  settingsSoundTestBtn: document.getElementById('settings-sound-test-btn'),
   settingsDebugToggle: document.getElementById('settings-debug-toggle'),
   debugFooter: document.getElementById('debug-footer'),
   bossTelegraphBanner: document.getElementById('boss-telegraph-banner'),

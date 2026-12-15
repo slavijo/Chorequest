@@ -425,6 +425,7 @@ export const BOSS_STICKERS = [
 export const BOSS_CATALOG = [
   {
     id: 'grease_gremlin',
+    image: './assets/bosses/grease_gremlin.jpg',
     name: 'The Grease Gremlin',
     area: 'Kitchen',
     areaEmoji: '🍳',
@@ -450,6 +451,7 @@ export const BOSS_CATALOG = [
   },
   {
     id: 'clutter_colossus',
+    image: './assets/bosses/clutter_colossus.jpg',
     name: 'The Clutter Colossus',
     area: 'Bedroom & Closet',
     areaEmoji: '🛏️',
@@ -475,6 +477,7 @@ export const BOSS_CATALOG = [
   },
   {
     id: 'soap_leviathan',
+    image: './assets/bosses/soap_leviathan.jpg',
     name: 'The Soap-Scum Leviathan',
     area: 'Bathroom',
     areaEmoji: '🛁',
@@ -500,6 +503,7 @@ export const BOSS_CATALOG = [
   },
   {
     id: 'dust_baron',
+    image: './assets/bosses/dust_baron.jpg',
     name: 'The Dust-Bunny Baron',
     area: 'Living Room & Entry',
     areaEmoji: '🛋️',
@@ -720,4 +724,80 @@ export function createStickerVisual(sticker, imgSizeClass = 'w-10 h-10', emojiCl
   });
   wrap.appendChild(img);
   return wrap;
+}
+
+
+export const CHORE_ICON_MAP = {
+  '✨': './assets/icons/chore_sparkle.png',
+  '🛏️': './assets/icons/chore_bed.png',
+  '🍽️': './assets/icons/chore_dishes.png',
+  '🧹': './assets/icons/chore_broom.png',
+  '🗑️': './assets/icons/chore_trash.png',
+  '🚛': './assets/icons/chore_truck.png',
+  '🧺': './assets/icons/chore_laundry.png',
+  '🪴': './assets/icons/chore_plant.png',
+  '🐶': './assets/icons/chore_pet.png',
+  '🧽': './assets/icons/chore_sponge.png',
+};
+
+export const RELIC_ICON_MAP = {
+  relic_spatula: './assets/icons/relic_spatula.png',
+  relic_hanger: './assets/icons/relic_hanger.png',
+  relic_sponge: './assets/icons/relic_sponge.png',
+  relic_duster: './assets/icons/relic_duster.png',
+};
+
+export const LOOT_ICON_MAP = {
+  mystery: './assets/icons/loot_mystery.png',
+  epic: './assets/icons/loot_epic.png',
+};
+
+function createImageWithFallback(src, alt, fallbackEmoji, imgSizeClass, emojiClass, extraClass = '') {
+  const wrap = document.createElement('span');
+  wrap.className = `inline-flex items-center justify-center shrink-0 ${extraClass}`.trim();
+  if (!src) {
+    wrap.textContent = fallbackEmoji || '✨';
+    wrap.className = `${emojiClass} leading-none inline-flex items-center justify-center shrink-0 select-none ${extraClass}`.trim();
+    return wrap;
+  }
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = alt || '';
+  img.loading = 'lazy';
+  img.draggable = false;
+  img.className = `${imgSizeClass} object-contain select-none pointer-events-none`.trim();
+  img.addEventListener('error', () => {
+    wrap.textContent = fallbackEmoji || '✨';
+    wrap.className = `${emojiClass} leading-none inline-flex items-center justify-center shrink-0 select-none ${extraClass}`.trim();
+  });
+  wrap.appendChild(img);
+  return wrap;
+}
+
+export function createChoreVisual(emoji, imgSizeClass = 'w-7 h-7', emojiClass = 'text-xl', extraClass = '') {
+  const key = emoji || '✨';
+  return createImageWithFallback(CHORE_ICON_MAP[key] || '', '', key, imgSizeClass, emojiClass, extraClass);
+}
+
+export function createRelicVisual(relic, imgSizeClass = 'w-7 h-7', emojiClass = 'text-xl', extraClass = '') {
+  const src = relic && RELIC_ICON_MAP[relic.id] ? RELIC_ICON_MAP[relic.id] : '';
+  return createImageWithFallback(src, relic ? relic.name : '', relic ? relic.emoji : '🏆', imgSizeClass, emojiClass, extraClass);
+}
+
+export function createLootVisual(kind, imgSizeClass = 'w-11 h-11', emojiClass = 'text-3xl', extraClass = '') {
+  const src = LOOT_ICON_MAP[kind] || '';
+  const fallback = kind === 'epic' ? '🔮' : '🎁';
+  return createImageWithFallback(src, kind === 'epic' ? 'Epic+ Pull' : 'Mystery Gift', fallback, imgSizeClass, emojiClass, extraClass);
+}
+
+export function choreImgHtml(emoji, sizeClass = 'w-5 h-5', extraClass = '') {
+  const src = CHORE_ICON_MAP[emoji || '✨'];
+  if (!src) return `<span>${emoji || '✨'}</span>`;
+  return `<img src="${src}" alt="" class="inline-block ${sizeClass} object-contain align-middle select-none pointer-events-none ${extraClass}" />`;
+}
+
+export function relicImgHtml(relic, sizeClass = 'w-5 h-5', extraClass = '') {
+  const src = relic && RELIC_ICON_MAP[relic.id];
+  if (!src) return `<span>${relic ? relic.emoji : '🏆'}</span>`;
+  return `<img src="${src}" alt="${relic.name || ''}" class="inline-block ${sizeClass} object-contain align-middle select-none pointer-events-none ${extraClass}" />`;
 }
