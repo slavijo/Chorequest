@@ -12,7 +12,8 @@ import { renderHeaderAndChores, renderMenu, renderTurboChallenge } from './chore
 import { renderCalendar } from './calendar.js';
 import { renderProgressSubtabs, renderStickerRecord, renderLevelProgress } from './progress.js';
 import { renderPages, clearSelectedInventorySticker } from './pages.js';
-import { applyTheme, renderThemes, renderStats, renderDebugMenu } from './modals.js';
+import { applyTheme, renderThemes, renderStats, renderDebugMenu, renderSoundToggle } from './modals.js';
+import { playUiClick } from '../sfx.js';
 import { renderBoss } from './boss.js';
 
 export let footerDrawerOpen = false;
@@ -110,6 +111,7 @@ export function render() {
   renderHeaderAndChores();
   renderActiveTabPanel();
   renderDebugMenu();
+  renderSoundToggle();
 }
 
 export function renderFooterDrawer() {
@@ -123,6 +125,7 @@ export function renderFooterDrawer() {
 }
 
 export function switchTab(tabName) {
+  playUiClick();
   state.activeTab = tabName;
   state.menuOpen = false;
   footerDrawerOpen = false;

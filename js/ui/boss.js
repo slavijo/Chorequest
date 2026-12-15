@@ -5,6 +5,10 @@ import {
   getBossById,
   getStickerById,
   createStickerVisual,
+  createChoreVisual,
+  createRelicVisual,
+  choreImgHtml,
+  relicImgHtml,
   getXpForNextLevel,
   getTitleForLevel,
   MONTH_NAMES,
@@ -12,6 +16,15 @@ import {
   CALENDAR_MAX_DATE,
 } from '../catalogs.js';
 import { dom } from '../dom.js';
+import { svgIcon, createIconEl } from './icons.js';
+
+function bossThumbHtml(boss, cls = 'w-full h-28 rounded-xl') {
+  if (boss && boss.image) {
+    return `<div class="${cls} overflow-hidden border-2 border-[#6b4226] bg-[#2b1a0c] shrink-0"><img src="${boss.image}" alt="${boss.name}" class="w-full h-full object-cover select-none pointer-events-none" /></div>`;
+  }
+  return `<div class="${cls} flex items-center justify-center text-4xl leading-none shrink-0">${boss ? boss.avatar : '⚔️'}</div>`;
+}
+
 import {
   state,
   saveState,
@@ -252,7 +265,7 @@ export function renderBossTelegraphBanner() {
     goBtn.type = 'button';
     goBtn.className =
       'toon-btn shrink-0 px-3.5 py-2 rounded-xl bg-[#d65a3c] hover:bg-[#c1492f] text-white text-xs font-extrabold cursor-pointer';
-    goBtn.textContent = battle.status === 'active' ? '⚔️ Resume Fight' : '⚔️ Enter Boss Battle';
+    goBtn.innerHTML = battle.status === 'active' ? `${svgIcon('boss', 'w-4 h-4', 'mr-1')}Resume Fight` : `${svgIcon('boss', 'w-4 h-4', 'mr-1')}Enter Boss Battle`;
     goBtn.addEventListener('click', () => switchTab('boss'));
 
     banner.appendChild(left);
@@ -353,7 +366,7 @@ function renderRelicsShelf() {
   header.className = 'flex items-center justify-between gap-2';
   const title = document.createElement('h3');
   title.className = 'text-sm font-extrabold uppercase tracking-wider text-[#5c371c]';
-  title.textContent = '🏆 Boss Relics & Perks';
+  title.innerHTML = `${svgIcon('trophy', 'w-4 h-4', 'mr-1')}Boss Relics & Perks`;
   const count = document.createElement('span');
   count.className = 'text-xs font-extrabold text-[#7f5539] bg-[#f7ecd5] border border-[#c9a97c] px-2.5 py-0.5 rounded-full';
   count.textContent = `${state.bossRelics.length} / ${BOSS_CATALOG.length} Relics`;
@@ -375,7 +388,7 @@ function renderRelicsShelf() {
 
     const ic = document.createElement('div');
     ic.className = 'text-2xl leading-none shrink-0';
-    ic.textContent = owned ? boss.relic.emoji : '🔒';
+    if (owned) { ic.appendChild(createRelicVisual(boss.relic, 'w-7 h-7', 'text-xl')); } else { ic.appendChild(createIconEl('lock', 'w-4 h-4')); }
 
     const info = document.createElement('div');
     info.className = 'min-w-0';
@@ -401,7 +414,7 @@ function renderLockedBossView(root) {
   const card = document.createElement('section');
   card.className = 'scrapbook-card rounded-3xl p-6 text-center space-y-3';
   card.innerHTML = `
-    <div class="text-4xl leading-none">🔒</div>
+    <div class="flex justify-center text-[#7f5539]">${svgIcon('lock', 'w-10 h-10')}</div>
     <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#8c2f1b] bg-[#ffd6cc] border border-[#8c2f1b] px-2.5 py-0.5 rounded-full">
       Unlocks at Level ${BOSS_UNLOCK_LEVEL}
     </span>
@@ -462,26 +475,34 @@ function renderScheduleSetupView(root, animateStep = false) {
       const isSel = b.id === selectedBoss.id;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `toon-btn text-left rounded-2xl border-2 p-4 transition cursor-pointer flex flex-col justify-between gap-3 ${
+      btn.className = `relative overflow-hidden text-left rounded-2xl border-0 min-h-[215px] transition cursor-pointer flex flex-col justify-end group ${
         isSel
-          ? 'border-[#d65a3c] bg-[#ffe8e0] shadow-[0_4px_0_#d65a3c]'
-          : 'border-[#c9a97c] bg-[#fffaf0] hover:bg-[#f7ecd5]'
+          ? 'ring-4 ring-[#e76f51] shadow-[0_6px_16px_rgba(214,90,60,0.45)]'
+          : 'shadow-[0_4px_12px_rgba(42,24,10,0.28)] hover:scale-[1.01]'
       }`;
 
       btn.innerHTML = `
-        <div class="flex items-start gap-3">
-          <div class="text-5xl leading-none shrink-0">${b.avatar}</div>
-          <div class="min-w-0">
-            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#8c2f1b] bg-[#ffe3d3] border border-[#e76f51] px-2 py-0.5 rounded-full">
+        ${
+          b.image
+            ? `<img src="${b.image}" alt="${b.name}" class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 select-none pointer-events-none" />`
+            : `<div class="absolute inset-0 bg-[#3b2316] flex items-center justify-center text-6xl">${b.avatar}</div>`
+        }
+        <div
+          class="absolute inset-0 pointer-events-none"
+          style="background: linear-gradient(180deg, rgba(18,10,4,0) 0%, rgba(18,10,4,0) 58%, rgba(18,10,4,0.70) 80%, rgba(14,8,3,0.90) 100%);"
+        ></div>
+        <div class="relative z-10 p-3.5 space-y-2">
+          <div>
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#ffe3d3] bg-[#8c2f1b]/85 px-2 py-0.5 rounded-full">
               ${b.areaEmoji} ${b.area}
             </span>
-            <h3 class="text-base font-bold text-[#4a2e16] mt-1 leading-tight">${b.name}</h3>
-            <p class="text-xs font-semibold text-[#7f5539] mt-1 leading-snug">${b.tagline}</p>
+            <h3 class="text-base font-bold text-white mt-1 leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">${b.name}</h3>
+            <p class="text-[11px] font-semibold text-[#f3e5c7] mt-0.5 leading-snug drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">${b.tagline}</p>
           </div>
-        </div>
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-[#d9c19d] text-[11px] font-extrabold text-[#5c371c]">
-          <span>${b.relic.emoji} ${b.relic.name}</span>
-          <span class="text-[#c1492f]">Select →</span>
+          <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/20 text-[11px] font-extrabold text-[#ffe89e]">
+            <span class="inline-flex items-center gap-1">${relicImgHtml(b.relic, 'w-4 h-4')}<span>${b.relic.name}</span></span>
+            <span class="text-white">Select →</span>
+          </div>
         </div>
       `;
 
@@ -501,7 +522,7 @@ function renderScheduleSetupView(root, animateStep = false) {
     const bossPill = document.createElement('div');
     bossPill.className = 'rounded-2xl border-2 border-[#c9a97c] bg-[#fffaf0] p-3 flex items-center gap-3';
     bossPill.innerHTML = `
-      <span class="text-3xl leading-none shrink-0">${selectedBoss.avatar}</span>
+      ${bossThumbHtml(selectedBoss, 'w-14 h-10 rounded-xl')}
       <div class="min-w-0">
         <div class="text-xs font-extrabold text-[#8c2f1b]">${selectedBoss.areaEmoji} ${selectedBoss.area}</div>
         <div class="text-sm font-bold text-[#4a2e16]">${selectedBoss.name}</div>
@@ -544,9 +565,7 @@ function renderScheduleSetupView(root, animateStep = false) {
         checked ? 'bg-[#6a994e] border-[#3c5e2b] text-white' : 'bg-white border-[#b08968]'
       }`;
       box.textContent = checked ? '✓' : '';
-      const ic = document.createElement('span');
-      ic.className = 'text-lg leading-none shrink-0';
-      ic.textContent = ch.icon;
+      const ic = createChoreVisual(ch.icon, 'w-6 h-6', 'text-lg');
       const title = document.createElement('span');
       title.className = 'text-xs font-bold leading-snug';
       title.textContent = ch.title;
@@ -781,7 +800,7 @@ function renderScheduleSetupView(root, animateStep = false) {
     confirmBtn.type = 'button';
     confirmBtn.className =
       'toon-btn px-5 py-2.5 rounded-xl bg-[#d65a3c] hover:bg-[#c1492f] text-white text-xs sm:text-sm font-extrabold cursor-pointer';
-    confirmBtn.textContent = '⚔️ Confirm & Schedule';
+    confirmBtn.innerHTML = `${svgIcon('boss', 'w-4 h-4', 'mr-1')}Confirm & Schedule`;
     confirmBtn.addEventListener('click', () => {
       if (setupDraft.choreIds.length < 3 || setupDraft.choreIds.length > 6) return;
       const chosenDate = setupDraft.scheduledDate || getDefaultScheduleDate();
@@ -839,7 +858,7 @@ function renderScheduledBossView(root, battle, boss) {
   top.className = 'flex items-start justify-between gap-3';
   top.innerHTML = `
     <div class="flex items-center gap-3 min-w-0">
-      <div class="text-4xl leading-none boss-float shrink-0">${boss.avatar}</div>
+      ${bossThumbHtml(boss, 'w-20 h-14 rounded-xl boss-float')}
       <div class="min-w-0">
         <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#8c2f1b] bg-[#ffe3d3] border border-[#e76f51] px-2 py-0.5 rounded-full">
           ${boss.areaEmoji} ${boss.area}
@@ -865,7 +884,7 @@ function renderScheduledBossView(root, battle, boss) {
     if (!ch) return;
     const row = document.createElement('div');
     row.className = 'text-xs font-bold text-[#4a2e16] flex items-center gap-2';
-    row.innerHTML = `<span>${ch.icon}</span><span>${ch.title}</span>`;
+    row.innerHTML = `${choreImgHtml(ch.icon, 'w-5 h-5')}<span>${ch.title}</span>`;
     listWrap.appendChild(row);
   });
   card.appendChild(listWrap);
@@ -875,7 +894,7 @@ function renderScheduledBossView(root, battle, boss) {
     startBtn.type = 'button';
     startBtn.className =
       'toon-btn w-full bg-[#d65a3c] hover:bg-[#c1492f] text-white font-extrabold text-sm py-3 px-4 rounded-xl cursor-pointer';
-    startBtn.textContent = '⚔️ Begin Boss Battle!';
+    startBtn.innerHTML = `${svgIcon('boss', 'w-4 h-4', 'mr-1')}Begin Boss Battle!`;
     startBtn.addEventListener('click', () => {
       battle.status = 'active';
       battle.startedAt = Date.now();
@@ -992,6 +1011,7 @@ function flingTileToBoss(tileEl, avatarEl, hpWrapEl, onImpact) {
 
 function completeBossBattle(battle, boss) {
   clearBossTimer();
+  playBossVictory();
   const baseXp = battle.choreIds.length * (battle.xpPerTile || BOSS_TILE_XP);
   const activeMode = battle.timerExpired ? 'free' : battle.mode;
   const bonusPct =
@@ -1163,8 +1183,13 @@ function renderActiveBattleView(root, battle, boss) {
   const avatarWrap = document.createElement('div');
   avatarWrap.className = 'relative shrink-0';
   const avatarEl = document.createElement('div');
-  avatarEl.className = 'text-5xl leading-none boss-float select-none';
-  avatarEl.textContent = boss.avatar;
+  avatarEl.className = 'w-24 h-16 rounded-2xl overflow-hidden border-2 border-[#6b4226] bg-[#2b1a0c] shadow-sm boss-float select-none';
+  if (boss.image) {
+    avatarEl.innerHTML = `<img src="${boss.image}" alt="${boss.name}" class="w-full h-full object-cover pointer-events-none" />`;
+  } else {
+    avatarEl.className = 'text-5xl leading-none boss-float select-none';
+    avatarEl.textContent = boss.avatar;
+  }
   avatarWrap.appendChild(avatarEl);
 
   const info = document.createElement('div');
@@ -1273,11 +1298,13 @@ function renderActiveBattleView(root, battle, boss) {
   `;
   tilesCard.appendChild(tilesHead);
 
+  const cols = totalTasks === 4 ? 2 : 3;
+  const rows = Math.max(1, Math.ceil(totalTasks / cols));
   const grid = document.createElement('div');
-  grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+  grid.className = `grid gap-1 rounded-2xl overflow-hidden ${cols === 2 ? 'grid-cols-2' : 'grid-cols-3'}`;
 
   let animatingHit = false;
-  battle.choreIds.forEach(cid => {
+  battle.choreIds.forEach((cid, idx) => {
     const ch = boss.chores.find(c => c.id === cid);
     if (!ch) return;
     const isDone = doneIds.includes(cid);
@@ -1285,35 +1312,59 @@ function renderActiveBattleView(root, battle, boss) {
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.disabled = isDone;
-    tile.className = `text-left rounded-2xl border-2 p-3.5 flex items-center justify-between gap-3 transition ${
+    tile.className = `relative overflow-hidden text-left border-0 p-2.5 sm:p-3 flex flex-col justify-between min-h-[118px] sm:min-h-[136px] transition ${
       isDone
-        ? 'border-[#6a994e] bg-[#e9f5e1] opacity-70 cursor-default'
-        : 'toon-btn border-[#8c5a32] bg-[#fffaf0] hover:bg-[#fff1c9] cursor-pointer'
+        ? 'cursor-default'
+        : 'cursor-pointer hover:brightness-105 active:scale-[0.98]'
     }`;
 
-    const left = document.createElement('div');
-    left.className = 'flex items-center gap-2.5 min-w-0';
-    const ic = document.createElement('span');
-    ic.className = 'text-2xl leading-none shrink-0';
-    ic.textContent = ch.icon;
-    const tx = document.createElement('div');
-    tx.className = `text-xs sm:text-sm font-extrabold leading-snug ${
-      isDone ? 'line-through text-[#4d6b43]' : 'text-[#4a2e16]'
-    }`;
-    tx.textContent = ch.title;
-    left.appendChild(ic);
-    left.appendChild(tx);
+    if (boss.image) {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const posX = cols > 1 ? (col / (cols - 1)) * 100 : 50;
+      const posY = rows > 1 ? (row / (rows - 1)) * 100 : 50;
+      const artLayer = document.createElement('div');
+      artLayer.className = `absolute inset-0 bg-no-repeat transition ${isDone ? 'grayscale opacity-35' : ''}`;
+      artLayer.style.backgroundImage = `url('${boss.image}')`;
+      artLayer.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+      artLayer.style.backgroundPosition = `${posX}% ${posY}%`;
+      tile.appendChild(artLayer);
 
+      const scrim = document.createElement('div');
+      scrim.className = 'absolute inset-0 pointer-events-none';
+      scrim.style.background = isDone
+        ? 'linear-gradient(180deg, rgba(233,245,225,0.62) 0%, rgba(215,236,204,0.82) 100%)'
+        : 'linear-gradient(180deg, rgba(24,12,4,0) 0%, rgba(24,12,4,0) 60%, rgba(24,12,4,0.68) 82%, rgba(20,10,4,0.88) 100%)';
+      tile.appendChild(scrim);
+    } else {
+      tile.style.backgroundColor = isDone ? '#e9f5e1' : '#fffaf0';
+    }
+
+    const topBadgeRow = document.createElement('div');
+    topBadgeRow.className = 'relative z-10 flex items-start justify-between gap-2 w-full';
+    const ic = createChoreVisual(ch.icon, 'w-7 h-7', 'text-xl', 'drop-shadow-sm');
     const right = document.createElement('span');
-    right.className = `shrink-0 text-[11px] font-extrabold px-2 py-1 rounded-xl border ${
+    right.className = `shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full border shadow-sm ${
       isDone
         ? 'bg-[#dff2d8] text-[#2d4f27] border-[#6a994e]'
         : 'bg-[#ffe3d3] text-[#8c2f1b] border-[#e76f51]'
     }`;
-    right.textContent = isDone ? '✓ Hit!' : '⚔️ 100 DMG';
+    right.innerHTML = isDone ? '✓ Hit!' : `${svgIcon('boss', 'w-3 h-3', 'mr-0.5')}100 DMG`;
+    topBadgeRow.appendChild(ic);
+    topBadgeRow.appendChild(right);
 
-    tile.appendChild(left);
-    tile.appendChild(right);
+    const tx = document.createElement('div');
+    tx.className = `relative z-10 text-xs font-extrabold leading-snug mt-auto pt-2 ${
+      isDone
+        ? 'line-through text-[#2d4f27]'
+        : boss.image
+        ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]'
+        : 'text-[#4a2e16]'
+    }`;
+    tx.textContent = ch.title;
+
+    tile.appendChild(topBadgeRow);
+    tile.appendChild(tx);
 
     if (!isDone) {
       tile.addEventListener('click', () => {
@@ -1328,6 +1379,7 @@ function renderActiveBattleView(root, battle, boss) {
 
           lastLootNotice = awardBossTileLoot(battle, boss, hitIdx);
 
+          playBossHit();
           triggerAnimation(avatarEl, 'boss-hit-shake');
           const dmgPop = document.createElement('span');
           dmgPop.className = 'boss-dmg-pop absolute left-1/2 top-0 text-sm font-black text-[#c1492f] pointer-events-none whitespace-nowrap';

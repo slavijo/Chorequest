@@ -8,11 +8,13 @@ import {
   XP_REWARDS,
   getStickerById,
   createStickerVisual,
+  createLootVisual,
   getXpForNextLevel,
   getCumulativeXpForLevel,
   getTitleForLevel,
 } from '../catalogs.js';
 import { dom } from '../dom.js';
+import { svgIcon, createIconEl } from './icons.js';
 import {
   state,
   setState,
@@ -40,6 +42,7 @@ import {
 } from '../turbo.js';
 import { clearSelectedInventorySticker } from './pages.js';
 import { render, triggerAnimation } from './render.js';
+import { playStickerPeel, playLevelUp } from '../sfx.js';
 
 export function applyTheme() {
   const current = THEMES.find(t => t.id === state.theme);
@@ -57,12 +60,12 @@ export function renderStats() {
   const totalXpEarned = getCumulativeXpForLevel(state.level) + state.xp;
 
   const statCards = [
-    { label: 'Current Level', value: `Lv. ${state.level}`, sub: getTitleForLevel(state.level), icon: '⭐' },
-    { label: 'Lifetime XP', value: `${totalXpEarned} XP`, sub: `Day ${state.day}`, icon: '✨' },
-    { label: 'Current Streak', value: `${state.streak}d`, sub: `${state.streakSavers || 0} Streak Savers`, icon: '🔥' },
-    { label: 'Stickers Found', value: `${uniqueDiscovered} / ${STICKERS.length}`, sub: `${totalStickersCollected} total collected`, icon: '🏅' },
-    { label: 'Calendar & Pages', value: `${totalCalendarStickers + totalPagesStickers}`, sub: `${totalCalendarStickers} cal · ${totalPagesStickers} pages`, icon: '📖' },
-    { label: 'Turbos Beat', value: `${state.turboCompletedCount || 0}`, sub: `${state.completedChoreDates.length} 100% chore days`, icon: '⚡' }
+    { label: 'Current Level', value: `Lv. ${state.level}`, sub: getTitleForLevel(state.level), iconName: 'star' },
+    { label: 'Lifetime XP', value: `${totalXpEarned} XP`, sub: `Day ${state.day}`, iconName: 'sparkle' },
+    { label: 'Current Streak', value: `${state.streak}d`, sub: `${state.streakSavers || 0} Streak Savers`, iconName: 'flame' },
+    { label: 'Stickers Found', value: `${uniqueDiscovered} / ${STICKERS.length}`, sub: `${totalStickersCollected} total collected`, iconName: 'medal' },
+    { label: 'Calendar & Pages', value: `${totalCalendarStickers + totalPagesStickers}`, sub: `${totalCalendarStickers} cal · ${totalPagesStickers} pages`, iconName: 'pages' },
+    { label: 'Turbos Beat', value: `${state.turboCompletedCount || 0}`, sub: `${state.completedChoreDates.length} 100% chore days`, iconName: 'bolt' }
   ];
 
   dom.statsGrid.innerHTML = '';
@@ -70,8 +73,8 @@ export function renderStats() {
     const card = document.createElement('div');
     card.className = 'rounded-2xl border-2 border-[#c9a97c] bg-[#fff5e0] p-3 text-center space-y-1';
     const ic = document.createElement('div');
-    ic.className = 'text-2xl leading-none';
-    ic.textContent = st.icon;
+    ic.className = 'flex justify-center text-[#7a3e0e]';
+    ic.appendChild(createIconEl(st.iconName || 'star', 'w-6 h-6'));
     const val = document.createElement('div');
     val.className = 'text-lg font-extrabold font-toon text-[#4a2e16] leading-tight';
     val.textContent = st.value;
@@ -87,6 +90,28 @@ export function renderStats() {
     card.appendChild(sub);
     dom.statsGrid.appendChild(card);
   });
+}
+
+export function renderSoundToggle() {
+  if (!dom.settingsSoundToggle) return;
+  const enabled = state.soundEnabled !== false;
+  if (enabled) {
+    dom.settingsSoundToggle.textContent = 'On';
+    dom.settingsSoundToggle.className =
+      'toon-btn px-3.5 py-2 rounded-xl bg-[#6a994e] hover:bg-[#588157] text-white text-xs font-extrabold cursor-pointer';
+    if (dom.settingsSoundTestBtn) {
+      dom.settingsSoundTestBtn.disabled = false;
+      dom.settingsSoundTestBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+  } else {
+    dom.settingsSoundToggle.textContent = 'Off';
+    dom.settingsSoundToggle.className =
+      'toon-btn px-3.5 py-2 rounded-xl bg-[#f3e5c7] hover:bg-[#e8d2ab] text-[#5c371c] text-xs font-extrabold cursor-pointer';
+    if (dom.settingsSoundTestBtn) {
+      dom.settingsSoundTestBtn.disabled = true;
+      dom.settingsSoundTestBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+  }
 }
 
 export function renderDebugMenu() {
@@ -126,7 +151,7 @@ export function renderThemes() {
     titleWrap.className = 'flex items-center gap-2';
     const em = document.createElement('span');
     em.className = `text-2xl leading-none ${isUnlocked ? '' : 'grayscale opacity-60'}`;
-    em.textContent = isUnlocked ? t.emoji : '🔒';
+    if (isUnlocked) { em.textContent = t.emoji; } else { em.appendChild(createIconEl('lock', 'w-5 h-5')); }
     const nm = document.createElement('span');
     nm.className = 'text-sm font-extrabold text-[#4a2e16]';
     nm.textContent = t.name;
@@ -258,7 +283,7 @@ function presentSummarySplash({
   leveledUp,
   doneLabel
 }) {
-  dom.windDownIcon.textContent = icon;
+  if (icon === '🌙') { dom.windDownIcon.innerHTML = svgIcon('moon', 'w-8 h-8', 'text-[#5e548e]'); } else if (icon === '☀️') { dom.windDownIcon.innerHTML = svgIcon('sparkle', 'w-8 h-8', 'text-[#d98a1c]'); } else { dom.windDownIcon.textContent = icon; }
   dom.windDownTitle.textContent = title;
   dom.windDownDaySubtitle.textContent = subtitle;
   dom.windDownCloseBtn.textContent = doneLabel;
@@ -318,6 +343,7 @@ function presentSummarySplash({
       dom.windDownXpText.textContent = `${startNeeded} / ${startNeeded} XP`;
 
       setTimeout(() => {
+        playLevelUp();
         spawnLevelUpParticles();
         dom.windDownLevelLabel.textContent = `Lv. ${endLevel} · ${getTitleForLevel(endLevel)}`;
         dom.windDownLevelLabel.classList.add('animate-level-pop');
@@ -491,6 +517,7 @@ function peelPendingStickerCard(item, card, shouldPersist = true) {
   }
 
   if (shouldPersist) {
+    playStickerPeel();
     saveState();
     render();
     if (state.pendingStickers.length === 0) {
@@ -527,7 +554,7 @@ export function showWindDownUnwrapStep() {
       'rounded-2xl border-2 border-dashed border-[#8c5a32] bg-[#fff5e0] hover:bg-[#ffebc2] active:scale-95 transition p-3 flex flex-col items-center justify-center text-center min-h-[96px] cursor-pointer';
     const gift = document.createElement('div');
     gift.className = 'text-3xl mb-1';
-    gift.textContent = '🎁';
+    gift.appendChild(createLootVisual('mystery', 'w-12 h-12', 'text-3xl'));
     const label = document.createElement('div');
     label.className = 'text-xs font-extrabold text-[#7f5539]';
     label.textContent = 'Mystery Sticker';
@@ -557,6 +584,7 @@ export function unwrapAllInWindDown() {
     }
   });
 
+  playStickerPeel();
   state.pendingStickers = [];
   saveState();
   render();

@@ -1,5 +1,6 @@
-import { STICKERS, RANDOM_STICKERS, THEMES, PAGES_CONFIG, STREAK_SAVER_LEVELS, EPIC_PULL_LEVELS, getStickerById, createStickerVisual, getCumulativeXpForLevel, getTitleForLevel } from '../catalogs.js';
+import { STICKERS, RANDOM_STICKERS, THEMES, PAGES_CONFIG, STREAK_SAVER_LEVELS, EPIC_PULL_LEVELS, getStickerById, createStickerVisual, createLootVisual, getCumulativeXpForLevel, getTitleForLevel } from '../catalogs.js';
 import { dom } from '../dom.js';
+import { svgIcon, createIconEl } from './icons.js';
 import {
   state,
   saveState,
@@ -8,6 +9,7 @@ import {
   checkCollector10Achievement,
 } from '../state.js';
 import { render, triggerAnimation } from './render.js';
+import { playStickerPeel } from '../sfx.js';
 
 export function openEpicPullModal() {
   const count = state.epicPulls || 0;
@@ -24,7 +26,7 @@ export function openEpicPullModal() {
 
     const icon = document.createElement('div');
     icon.className = 'text-3xl mb-1';
-    icon.textContent = '🔮';
+    icon.appendChild(createLootVisual('epic', 'w-12 h-12', 'text-3xl'));
 
     const lbl = document.createElement('div');
     lbl.className = 'text-xs font-extrabold text-[#5a2282]';
@@ -40,6 +42,7 @@ export function openEpicPullModal() {
       if (!picked) return;
 
       revealed = true;
+      playStickerPeel();
       state.epicPulls -= 1;
       state.stickerCounts[picked.id] = (state.stickerCounts[picked.id] || 0) + 1;
       state.stickerInventory[picked.id] = (state.stickerInventory[picked.id] || 0) + 1;
@@ -113,7 +116,7 @@ export function renderStickerRecord() {
       ? 'toon-btn bg-[#ffd166] hover:bg-[#ffc43d] text-[#4a2e16] font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer shrink-0'
       : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 border-[#c9a97c] bg-[#f3e5c7] text-[#9c7858] opacity-65 cursor-default shrink-0';
 
-  dom.epicPullBtn.textContent = `🔮 Epic+ Pull (${pullsLeft})`;
+  dom.epicPullBtn.innerHTML = `${svgIcon('crystal', 'w-3.5 h-3.5', 'mr-1')}Epic+ Pull (${pullsLeft})`;
   dom.epicPullBtn.disabled = pullsLeft === 0;
   dom.epicPullBtn.className =
     pullsLeft > 0
@@ -136,13 +139,13 @@ export function renderStickerRecord() {
   const streaksPill = document.createElement('div');
   streaksPill.className =
     'col-span-3 text-center text-[11px] font-extrabold py-1 px-3 rounded-full border-2 bg-[#ffe89e] text-[#7a3e0e] border-[#8c5a32]';
-  streaksPill.textContent = '🔥 Streaks';
+  streaksPill.innerHTML = `${svgIcon('flame', 'w-3.5 h-3.5', 'mr-1')}Streaks`;
   dom.stickerColHeaders.appendChild(streaksPill);
 
   const achievementsPill = document.createElement('div');
   achievementsPill.className =
     'col-span-2 text-center text-[11px] font-extrabold py-1 px-3 rounded-full border-2 bg-[#f0dcff] text-[#5a2282] border-[#7b2cbf]';
-  achievementsPill.textContent = '🏅 Achievements';
+  achievementsPill.innerHTML = `${svgIcon('medal', 'w-3.5 h-3.5', 'mr-1')}Achievements`;
   dom.stickerColHeaders.appendChild(achievementsPill);
 
   dom.stickerRecord.innerHTML = '';
@@ -167,7 +170,7 @@ export function renderStickerRecord() {
     if (isLevelLocked) {
       emoji = document.createElement('div');
       emoji.className = 'text-xl leading-none grayscale opacity-50';
-      emoji.textContent = '🔒';
+      emoji.appendChild(createIconEl('lock', 'w-5 h-5'));
     } else {
       emoji = createStickerVisual(
         sticker,
@@ -273,7 +276,7 @@ export function renderLevelProgress() {
         ? 'bg-[#dff2d8] text-[#2d4f27] border-[#6a994e]'
         : 'bg-[#e8d2ab] text-[#6b4226] border-[#b08968]'
     }`;
-    statusPill.textContent = isCurrent ? 'Current' : isUnlocked ? 'Unlocked ✓' : '🔒 Locked';
+    statusPill.innerHTML = isCurrent ? 'Current' : isUnlocked ? 'Unlocked ✓' : `${svgIcon('lock', 'w-3 h-3', 'mr-0.5')}Locked`;
     top.appendChild(lvlLabel);
     top.appendChild(statusPill);
 
@@ -282,7 +285,7 @@ export function renderLevelProgress() {
     meta.className = 'space-y-0.5';
     const rank = document.createElement('div');
     rank.className = 'text-xs font-extrabold text-[#7a3e0e]';
-    rank.textContent = `⭐ ${getTitleForLevel(lvl)}`;
+    rank.innerHTML = `${svgIcon('star', 'w-3.5 h-3.5', 'mr-1')}${getTitleForLevel(lvl)}`;
     const xpReq = document.createElement('div');
     xpReq.className = 'text-[11px] font-bold text-[#7f5539]';
     xpReq.textContent = lvl === 1 ? 'Starting Rank (0 XP)' : `Total XP: ${getCumulativeXpForLevel(lvl)} XP`;
@@ -303,14 +306,14 @@ export function renderLevelProgress() {
     if (levelPage) {
       const pgRow = document.createElement('div');
       pgRow.className = 'text-[11px] font-extrabold text-[#1d4e7a] bg-[#d8effc] border border-[#4ea8de] rounded-xl px-2 py-1';
-      pgRow.textContent = `📖 Page: ${levelPage.name}`;
+      pgRow.innerHTML = `${svgIcon('pages', 'w-3.5 h-3.5', 'mr-1')}Page: ${levelPage.name}`;
       unlocks.appendChild(pgRow);
     }
 
     if (STREAK_SAVER_LEVELS.includes(lvl)) {
       const ssRow = document.createElement('div');
       ssRow.className = 'text-[11px] font-extrabold text-[#1d4e7a] bg-[#d8effc] border border-[#4ea8de] rounded-xl px-2 py-1';
-      ssRow.textContent = '🛡️ +1 Streak Saver';
+      ssRow.innerHTML = `${svgIcon('shield', 'w-3.5 h-3.5', 'mr-1')}+1 Streak Saver`;
       unlocks.appendChild(ssRow);
     }
 
@@ -318,7 +321,7 @@ export function renderLevelProgress() {
       const epCount = EPIC_PULL_LEVELS[lvl];
       const epRow = document.createElement('div');
       epRow.className = 'text-[11px] font-extrabold text-[#5a2282] bg-[#f0dcff] border border-[#9d4edd] rounded-xl px-2 py-1';
-      epRow.textContent = `🔮 +${epCount} Epic+ Pull${epCount > 1 ? 's' : ''}`;
+      epRow.innerHTML = `${svgIcon('crystal', 'w-3.5 h-3.5', 'mr-1')}+${epCount} Epic+ Pull${epCount > 1 ? 's' : ''}`;
       unlocks.appendChild(epRow);
     }
 
@@ -332,7 +335,7 @@ export function renderLevelProgress() {
     const makeRoadmapSlot = st => {
       if (!isUnlocked) {
         const sp = document.createElement('span');
-        sp.textContent = '🔒';
+        sp.appendChild(createIconEl('lock', 'w-4 h-4', 'opacity-65'));
         return sp;
       }
       return createStickerVisual(st, 'w-5 h-5', 'text-base');
@@ -376,7 +379,7 @@ export function openMysteryPullModal() {
 
     const icon = document.createElement('div');
     icon.className = 'text-3xl mb-1';
-    icon.textContent = '🎁';
+    icon.appendChild(createLootVisual('mystery', 'w-12 h-12', 'text-3xl'));
 
     const lbl = document.createElement('div');
     lbl.className = 'text-xs font-extrabold text-[#7f5539]';
@@ -394,6 +397,7 @@ export function openMysteryPullModal() {
       if (idxInPending === -1) return;
 
       revealed = true;
+      playStickerPeel();
       state.pendingStickers.splice(idxInPending, 1);
       const targetDay = item.day || state.currentDate;
 

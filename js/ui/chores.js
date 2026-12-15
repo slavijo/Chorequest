@@ -1,5 +1,6 @@
-import { XP_REWARDS, STREAK_STICKERS, getStickerById } from '../catalogs.js';
+import { XP_REWARDS, STREAK_STICKERS, getStickerById, createChoreVisual } from '../catalogs.js';
 import { dom } from '../dom.js';
+import { svgIcon } from './icons.js';
 import {
   state,
   saveState,
@@ -22,6 +23,7 @@ import {
   setTurboStatus,
 } from '../turbo.js';
 import { render, triggerAnimation } from './render.js';
+import { playChorePop } from '../sfx.js';
 import { renderBossTelegraphBanner } from './boss.js';
 
 export function renderDailyChallenge() {
@@ -108,7 +110,7 @@ export function renderMenu() {
 export function renderHeaderAndChores() {
   renderBossTelegraphBanner();
   dom.dayLabel.textContent = `${formatReadableDate(state.currentDate)} (Day ${state.day})`;
-  dom.levelTitleBadge.textContent = `⭐ Lv. ${state.level} · ${getTitleForLevel(state.level)}`;
+  dom.levelTitleBadge.innerHTML = `${svgIcon('star', 'w-3.5 h-3.5', 'mr-1')}<span>Lv. ${state.level} · ${getTitleForLevel(state.level)}</span>`;
   const vacToday = isVacationToday();
   if (vacToday) {
     dom.streakCounterBox.className =
@@ -125,15 +127,15 @@ export function renderHeaderAndChores() {
     dom.windDownBtn.disabled = true;
     dom.windDownBtn.className =
       'w-full bg-[#e8d2ab] text-[#6b4226] border-2 border-[#b08968] font-extrabold px-2 py-1.5 rounded-xl cursor-default flex flex-col items-center justify-center leading-tight opacity-80';
-    dom.windDownBtn.innerHTML = '<span class="text-[11px]">🌙 Wound Down ✓</span><span class="text-[10px] font-bold">See you tomorrow!</span>';
+    dom.windDownBtn.innerHTML = `<span class="text-[11px] flex items-center gap-1">${svgIcon('moon', 'w-3.5 h-3.5')}<span>Wound Down ✓</span></span><span class="text-[10px] font-bold">See you tomorrow!</span>`;
   } else {
     dom.windDownBtn.disabled = false;
     dom.windDownBtn.className =
       'toon-btn w-full bg-[#5e548e] hover:bg-[#4c4378] text-white font-extrabold px-2 py-1.5 rounded-xl cursor-pointer flex flex-col items-center justify-center leading-tight';
-    dom.windDownBtn.innerHTML = '<span class="text-[11px] flex items-center gap-1"><span>🌙</span><span>Wind Down</span></span><span class="text-[10px] font-bold text-[#e6dff5]">(+10 XP)</span>';
+    dom.windDownBtn.innerHTML = `<span class="text-[11px] flex items-center gap-1">${svgIcon('moon', 'w-3.5 h-3.5')}<span>Wind Down</span></span><span class="text-[10px] font-bold text-[#e6dff5]">(+10 XP)</span>`;
   }
   if ((state.streakSavers || 0) > 0) {
-    dom.streakSaverBadge.textContent = `🛡️${state.streakSavers}`;
+    dom.streakSaverBadge.innerHTML = `${svgIcon('shield', 'w-3 h-3', 'mr-0.5')}${state.streakSavers}`;
     dom.streakSaverBadge.classList.remove('hidden');
   } else {
     dom.streakSaverBadge.classList.add('hidden');
@@ -227,9 +229,7 @@ export function renderHeaderAndChores() {
       tile.appendChild(badge);
       tile.addEventListener('click', () => toggleChore(chore.id));
 
-      const iconEl = document.createElement('div');
-      iconEl.className = 'text-3xl leading-none mt-1';
-      iconEl.textContent = chore.icon || '✨';
+      const iconEl = createChoreVisual(chore.icon || '✨', 'w-11 h-11', 'text-3xl', 'mt-1');
 
       const titleEl = document.createElement('div');
       titleEl.textContent = chore.title;
@@ -314,6 +314,7 @@ export function toggleChore(id) {
       }
     }
   }
+  playChorePop(justCompleted);
   saveState();
   render();
   if (justCompleted) {
@@ -340,6 +341,7 @@ export function completeDailyChallenge() {
     state.dcWeekAwarded.push(weekRow);
     awardSticker(getStickerById('dc_7week'));
   }
+  playChorePop(true);
   saveState();
   render();
 }

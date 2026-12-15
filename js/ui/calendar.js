@@ -6,8 +6,10 @@ import {
   WEEKDAY_NAMES,
   getStickerById,
   createStickerVisual,
+  createChoreVisual,
 } from '../catalogs.js';
 import { dom } from '../dom.js';
+import { createIconEl } from './icons.js';
 import {
   state,
   saveState,
@@ -105,7 +107,7 @@ export function buildDayCell(dateKey, cellHeightClass, weekdayShort = '') {
 
   if (isBossDay) {
     const bossTag = document.createElement('span');
-    bossTag.textContent = '⚔️';
+    bossTag.appendChild(createIconEl('boss', 'w-3.5 h-3.5'));
     bossTag.title = 'Scheduled Boss Battle';
     bossTag.className = 'text-[11px] leading-none';
     topRow.appendChild(bossTag);
@@ -139,9 +141,7 @@ export function buildDayCell(dateKey, cellHeightClass, weekdayShort = '') {
         }`;
         mark.textContent = isFuture ? '•' : item.done ? '✓' : '○';
 
-        const ic = document.createElement('span');
-        ic.className = 'shrink-0 text-[10px] leading-none';
-        ic.textContent = item.icon || '✨';
+        const ic = createChoreVisual(item.icon || '✨', 'w-4 h-4', 'text-[10px]');
 
         const txt = document.createElement('span');
         txt.className = `truncate font-bold ${
@@ -461,9 +461,7 @@ export function renderCalendar() {
 
           const left = document.createElement('div');
           left.className = 'flex items-center gap-2 min-w-0';
-          const ic = document.createElement('span');
-          ic.className = 'text-lg leading-none shrink-0';
-          ic.textContent = item.icon || '✨';
+          const ic = createChoreVisual(item.icon || '✨', 'w-6 h-6', 'text-lg');
           const title = document.createElement('span');
           title.className = `text-sm font-bold truncate ${
             !isFuture && item.done ? 'line-through text-[#6b7f62]' : 'text-[#4a2e16]'
